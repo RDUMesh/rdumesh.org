@@ -1,0 +1,21 @@
+---
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/manrope'
+import External from './External.astro'
+import './style.css'
+const discord='https://discord.gg/kKt8sjHrGF'
+---
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="/nc.png"/>
+<title>RDUMesh · {Astro.props.title}</title>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="brand" href="/"><img src="/nc.png" alt="North Carolina with 16 Piedmont counties highlighted"/>RDUMesh</a>
+<div><a href="/#join">Get Started</a><a href="/#map">Map</a><a href="/repeaters/">Repeaters</a><a href="/host/">Host</a></div>
+<External class="outline" href={discord}>Join Discord ↗</External>
+</nav></header>
+<slot /></body></html>

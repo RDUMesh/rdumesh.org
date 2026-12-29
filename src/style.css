@@ -85,3 +85,12 @@ summary{font-size:17px}
 code{font-size:.92em;font-weight:700}
 pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}
 #regions{scroll-margin:24px}
+.guide{max-width:750px;padding:48px 0}
+.guide section{border-top:1px solid #ccd9d5;margin-top:32px;padding:25px 0 0}
+.guide p{max-width:none}
+.guide h2{margin-bottom:18px}
+.guide .button{display:inline-block}
+@media(max-width:1050px){
+ nav{flex-wrap:wrap;gap:14px}
+ nav div{order:3;width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap}
+}

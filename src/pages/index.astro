@@ -1,26 +1,12 @@
 ---
-import '@fontsource-variable/dm-sans'
-import '@fontsource-variable/manrope'
+import Site from '../Site.astro'
+import External from '../External.astro'
+const discord='https://discord.gg/kKt8sjHrGF'
 import { Image } from 'astro:assets'
 import neighbors from '../neighbors.png'
-import External from '../External.astro'
-import '../style.css'
-const discord='https://discord.gg/kKt8sjHrGF'
 const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 ---
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="robots" content="noindex,nofollow"/>
-<link rel="icon" href="/nc.png"/>
-<title>RDUMesh · Off-grid messaging in the Triangle</title>
-</head>
-<body>
-<header><nav class="wrap">
-<a class="brand" href="/"><img src="/nc.png" alt="North Carolina with 16 Piedmont counties highlighted"/>RDUMesh</a>
-<div><a href="#radio">Radios</a><a href="#settings">Settings</a><a href="#channels">Channels</a><a href="#map">Map</a><a href="#community">Host</a></div>
-<External class="outline" href={discord}>Join Discord ↗</External>
-</nav></header>
+<Site title="Off-grid messaging in the Triangle">
 <main>
 <section class="hero">
 <div class="wrap"><div><small>Research Triangle · North Carolina</small>
@@ -32,6 +18,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 </section>
 <section class="wrap" id="join">
 <small>Get started</small><h2>Five steps to your first message</h2>
+<p>Already connected? <a href="#settings">Radio settings</a> · <a href="#channels">Channels</a></p>
 <div class="cards">
 <article id="radio">
 <small>01 · Hardware</small>
@@ -103,26 +90,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <dt><code>us-east</code></dt><dd>Eastern US</dd>
 <dt><code>us</code></dt><dd>United States</dd>
 </dl>
-<details id="repeater"><summary>Repeater setup · Firmware 1.16+</summary>
-<p>Use the repeater CLI. Record your existing settings before changing them.</p>
-<h4>1. Configure and save regions</h4>
-<pre><code>region def us us-east us-southeast us-nc rdu
-region allowf *
-region default rdu
-region save</code></pre>
-<h4>2. Configure advertisements</h4>
-<pre><code>set path.hash.mode 2
-set advert.interval 240
-set flood.advert.interval 47</code></pre>
-<h4>3. Verify and advertise</h4>
-<pre><code>region list allowed
-region default
-get path.hash.mode
-get advert.interval
-get flood.advert.interval</code></pre>
-<p>Check the results against the settings above, then send a fresh advertisement.</p>
-<pre><code>advert</code></pre>
-</details>
+<p id="repeater"><a href="/repeaters/">Repeater setup and filtering →</a></p>
 </article>
 <article id="channels">
 <small>On the mesh</small>
@@ -149,8 +117,8 @@ get flood.advert.interval</code></pre>
 <p>Volunteers across North Carolina’s Piedmont build and maintain this free messaging network. Small radios called repeaters relay messages between neighbors who can’t reach each other directly.</p>
 <External href={discord}>Meet local volunteers on Discord ↗</External></article>
 <article><small>Grow the network</small><h2>Host a repeater</h2>
-<p>Have a high spot with a clear view? A typical solar installation needs a small weatherproof box, antenna and panel. It runs without your Wi-Fi or household power.</p>
-<p>Share your general area on Discord. Discuss exact locations privately and agree on mounting, access and upkeep before buying anything.</p></article>
+<p>Have a sunny spot with a clear view? Find out what goes on your property and how often volunteers need access.</p>
+<a href="/host/">What hosting involves →</a></article>
 </section>
 </main>
 <script>
@@ -161,4 +129,4 @@ function reveal(){
 addEventListener('hashchange',reveal)
 reveal()
 </script>
-</body></html>
+</Site>
