@@ -34,6 +34,7 @@ const rx={writeValueWithResponse:async f=>{
 }}
 const device=new EventTarget()
 device.gatt={connect:async()=>({getPrimaryService:async()=>({getCharacteristic:async id=>id.startsWith('6e400002')?rx:tx})}),disconnect:()=>{}}
+Object.assign(window,{device,tx,rx})
 Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:async()=>device}})
 """
 with sync_playwright() as p:
@@ -76,3 +77,28 @@ with sync_playwright() as p:
     t.wait_for_selector('text=No free channels',state='visible')
     assert not t.evaluate('writes.length')
     print('Companion onboarding, cancel, name, preserve channels, repeat, failed verification and capacity passed')
+    for target,reason,expected in [
+        ('navigator.bluetooth.requestDevice','NotFoundError','No radio selected'),
+        ('navigator.bluetooth.requestDevice','SecurityError','Bluetooth access is blocked'),
+        ('device.gatt.connect','NetworkError','Move the radio closer'),
+        ('tx.startNotifications','NetworkError','PIN'),
+        ('rx.writeValueWithResponse','NetworkError','radio didn’t respond')
+    ]:
+        t.reload()
+        t.evaluate(f"""() => {{
+          const original = {target}
+          {target}=async()=>{{ {target}=original;throw new DOMException('failed','{reason}') }}
+        }}""")
+        t.click('#connectRadio')
+        t.wait_for_selector('#hint.problem')
+        assert expected in t.inner_text('#hint'),t.inner_text('#hint')
+        assert not t.evaluate('writes.length')
+        connect()
+        t.click('#cancelRadio')
+    t.reload()
+    connect()
+    t.evaluate("device.dispatchEvent(new Event('gattserverdisconnected'))")
+    t.wait_for_selector('#hint.problem')
+    assert 'Bluetooth disconnected' in t.inner_text('#hint')
+    assert not t.evaluate('writes.length')
+    print('Picker, permission, connection, PIN, no response, disconnect and retry passed')

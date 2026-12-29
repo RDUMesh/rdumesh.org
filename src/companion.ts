@@ -48,8 +48,40 @@ async function read(send:Request,progress:Progress,start:number,end:number){
   missing:channels.filter(c=>!found.has(c)),free}
 }
 
+// Chromium can report several pairing failures as the same NetworkError.
+// Use the failed step to suggest recovery without claiming a specific cause.
+type Phase='choose'|'connect'|'service'|'pair'|'read'
+export class SetupError extends Error {}
+function recovery(error:unknown,phase:Phase){
+ const reason=error instanceof Error?error.name:''
+ const message=error instanceof Error?error.message:''
+ if(message==='Canceled')return 'Canceled. No changes made.'
+ if(reason==='SecurityError'||reason==='NotAllowedError')
+  return 'Bluetooth access is blocked. Allow Bluetooth for this site and your browser in system settings, then try again.'
+ if(phase==='choose'){
+  if(reason==='NotFoundError')return 'No radio selected. Turn on your radio, disconnect it from the MeshCore app and choose it again.'
+  return 'Couldn’t open Bluetooth. Turn Bluetooth on and try again in Chrome or Edge.'
+ }
+ if(phase==='service'&&reason==='NotFoundError')
+  return 'This device didn’t offer the MeshCore connection. Choose a radio running Bluetooth Companion firmware.'
+ if(phase==='pair'||/authenticat|pairing|passkey|pin code/i.test(message))
+  return 'Pairing didn’t finish. Accept the Bluetooth prompt and enter the radio’s PIN. For a screenless radio, try 123456 unless you changed it.'
+ if(phase==='connect'||phase==='service')
+  return 'Couldn’t connect. Move the radio closer, disconnect it from other apps and try again.'
+ if(message==='Disconnected')return 'Bluetooth disconnected. Keep the radio nearby and reconnect. No settings changed.'
+ if(message==='No free channels')return 'No free channels. Make room in the MeshCore app for the starter channels and try again.'
+ if(message==='Channel conflict')return 'A starter channel has a different key. Check #test and #rdumesh in the app. No channels were replaced.'
+ if(message==='Channel changed')return 'A channel changed during setup. Disconnect other apps and try again.'
+ if(message==='Check repeat mode')return 'This radio has repeat mode enabled. Check its radio settings in MeshCore before continuing.'
+ if(message==='Incompatible radio')return 'Check that your radio runs current MeshCore Bluetooth Companion firmware.'
+ return 'The radio didn’t respond. Disconnect the MeshCore app and try again. If prompted, confirm the PIN.'
+}
+
 export async function configure(progress:Progress,ask:(name:string,signal:AbortSignal)=>Promise<string>){
- const device=await bluetooth!.requestDevice({filters:[{services:[uuid(1)]},{namePrefix:'MeshCore'}],optionalServices:[uuid(1)]})
+ let device:Device
+ try{device=await bluetooth!.requestDevice({filters:[{services:[uuid(1)]},{namePrefix:'MeshCore'}],optionalServices:[uuid(1)]})}
+ catch(error){throw new SetupError(recovery(error,'choose'))}
+ let phase:Phase='connect'
  const abort=new AbortController()
  let writing=false
  const lost=()=>abort.abort()
@@ -57,17 +89,21 @@ export async function configure(progress:Progress,ask:(name:string,signal:AbortS
  try{
   progress(6,'Connecting…')
   const server=await device.gatt.connect()
+  phase='service'
   const service=await server.getPrimaryService(uuid(1))
   const rx=await service.getCharacteristic(uuid(2))
   const tx=await service.getCharacteristic(uuid(3))
+  phase='pair'
+  progress(9,'Confirm pairing…')
   await tx.startNotifications()
+  phase='read'
   const send:Request=(bytes,expected)=>new Promise((resolve,reject)=>{
-   const finish=(data?:Uint8Array)=>{
+   const finish=(data?:Uint8Array,error?:unknown)=>{
     clearTimeout(timer)
     tx.removeEventListener('characteristicvaluechanged',receive)
     abort.signal.removeEventListener('abort',fail)
     if(data)resolve(data)
-    else reject(Error('Check connection'))
+    else reject(error??Error(abort.signal.aborted?'Disconnected':'Check connection'))
    }
    const fail=()=>finish()
    const receive=()=>{
@@ -80,7 +116,7 @@ export async function configure(progress:Progress,ask:(name:string,signal:AbortS
    if(abort.signal.aborted)return fail()
    abort.signal.addEventListener('abort',fail)
    tx.addEventListener('characteristicvaluechanged',receive)
-   rx.writeValueWithResponse(new Uint8Array(bytes)).catch(fail)
+   rx.writeValueWithResponse(new Uint8Array(bytes)).catch(error=>finish(undefined,error))
   })
   progress(12,'Reading radio…')
   const current=await read(send,progress,14,38)
@@ -116,8 +152,8 @@ export async function configure(progress:Progress,ask:(name:string,signal:AbortS
   const after=await read(send,progress,79,99)
   check(after.name===requested&&same(after.radio,preset)&&after.repeat===current.repeat&&after.hash===1&&after.scoped&&!after.missing.length)
  }catch(error){
-  if(writing)throw Error('Recheck radio')
-  throw error
+  if(writing)throw new SetupError('Setup couldn’t be verified. Some changes may have saved. Reconnect to check your radio.')
+  throw new SetupError(recovery(error,phase))
  }finally{
   device.removeEventListener('gattserverdisconnected',lost)
   device.gatt.disconnect()
