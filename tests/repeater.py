@@ -1,10 +1,14 @@
 """Browser check against a built site. Uses a simulated serial port only."""
 import sys
+import json
 from playwright.sync_api import sync_playwright
 
 mock = """
 window.commands=[]
 window.radioName=''
+window.identity='a'
+window.local='120'
+window.rules=['1 type=grp_txt hops=all channel=public in=none stop']
 Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  let queue
  return {open:async()=>{}, close:async()=>{},
@@ -13,9 +17,26 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  const query=new TextDecoder().decode(bytes).trim()
  commands.push(query)
  const replies={'ver':'Cascade 1.18 (Build: test)','get role':'> repeater',
-  'get name':'> '+window.radioName,'region default':'default scope is *',
-  'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> 120',
-  'get flood.advert.interval':'> 47','get flood.rule':'> 1=grp_txt~stop'}
+  'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is *',
+  'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
+  'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
+ if(query.startsWith('get flood.rule.')){
+  const rule=rules[Number(query.split('.').pop())-1]
+  replies[query]=rule?'> '+rule:'Err - empty filter slot'
+ }
+ if(query==='set advert.interval 240'){
+  if(!window.mismatch)window.local='240'
+  replies[query]='OK'
+ }
+ if(query==='del flood.rule all'){window.rules=[]; replies[query]='OK - all flood filters removed'}
+ if(query.startsWith('set flood.rule')){
+  const rule=(rules.length+1)+' '+query.slice(query.indexOf('type=')).replace('in=none drop','channel=* in=none drop')
+  rules.push(rule)
+  replies[query]='OK - '+rule
+ }
+ if(['region save','region denyf * except-text'].includes(query))replies[query]='OK'
+ if(query===window.rejectCommand)replies[query]='Err - rejected'
+
  if(window.drop && query==='get name'){queue.close();return}
  const line=query+'\\r\\n  -> '+(replies[query]||'Err - unknown region')+'\\r\\n'
  for(const part of [line.slice(0,-3),line.slice(-3)])queue.enqueue(new TextEncoder().encode(part))
@@ -48,6 +69,10 @@ with sync_playwright() as p:
     t.click('#read')
     t.wait_for_selector('#comparison tr')
     assert not t.is_visible('#node')
+    with t.expect_download() as saved:
+        t.click('#snapshot')
+    original=json.loads(saved.value.path().read_text())
+    assert original['name']=='Eastern' and original['local']=='120'
     assert 'Eastern' in t.inner_text('#comparison')
     assert 'set name' not in t.text_content('#commands')
     t.evaluate('window.drop=true')
@@ -59,3 +84,42 @@ with sync_playwright() as p:
     text=t.text_content('#commands')
     assert 'region allowf' not in text and text.index('region default *')<text.index('region denyf')
     print('USB snapshot, name prompt, diff, filter order, disconnect and manual fallback passed')
+
+    assert not t.is_visible('#apply')
+    t.evaluate('window.drop=false')
+    def review(replace=False):
+        t.click('#read')
+        t.wait_for_selector('#comparison tr')
+        if replace:
+            assert t.is_disabled('#apply')
+            t.check('#confirm')
+        else:
+            t.select_option('#policy','keep')
+        t.click('#apply')
+        assert t.inner_text('#reviewCommands') == t.inner_text('#commands')
+    def apply():
+        t.click('#write')
+        t.wait_for_selector('#outcome:not(:empty)')
+        return t.inner_text('#outcome')
+    review()
+    t.click('#cancel')
+    assert not t.evaluate("commands.some(q=>q.startsWith('set '))")
+    t.click('#apply')
+    t.evaluate("window.identity='b'")
+    assert 'Device or settings changed' in apply()
+    assert not t.evaluate("commands.some(q=>q.startsWith('set '))")
+    review()
+    t.evaluate('window.mismatch=true')
+    assert 'Readback mismatch' in apply()
+    t.evaluate('window.mismatch=false')
+    review(True)
+    t.evaluate("window.rejectCommand='set advert.interval 240'")
+    assert 'Partial changes possible' in apply()
+    assert 'del flood.rule all' not in t.evaluate('commands')
+    t.evaluate("window.rejectCommand='';window.local='120'")
+    review()
+    assert 'Filter rules preserved' in apply()
+    review(True)
+    result=apply()
+    assert 'Checked the wildcard and four flood rules' in result,result
+    print('Cancel, changed device, readback mismatch, partial write, keep and replacement passed')

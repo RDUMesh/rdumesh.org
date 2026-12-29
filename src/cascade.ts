@@ -1,7 +1,9 @@
-// Read one snapshot from Cascade's line-oriented USB console. Never send form data.
+// Only fixed queries and validated, reviewed settings reach the serial console.
 export const regionNames=['us','us-east','us-southeast','us-nc','rdu']
 export function available(){return 'serial' in navigator}
-export async function readCascade(report:(s:string)=>void){
+type Report=(s:string)=>void
+type Query=(command:string, pattern:RegExp)=>Promise<string>
+async function session<T>(report:Report, run:(query:Query)=>Promise<T>){
  const port=await (navigator as Navigator & {serial:{requestPort():Promise<{
   open(options:{baudRate:number}):Promise<void>
   readable:ReadableStream<Uint8Array>
@@ -29,7 +31,7 @@ export async function readCascade(report:(s:string)=>void){
   }
  }
  async function query(command:string,pattern:RegExp){
-  report('Reading '+command+'…')
+  report(command+'…')
   let timer:number|undefined
   try{
    const reply=await Promise.race([exchange(command),new Promise<never>((_,reject)=>{
@@ -37,27 +39,13 @@ export async function readCascade(report:(s:string)=>void){
    })])
    const match=pattern.exec(reply)
    if(!match)throw Error('Unexpected reply to '+command+'. Check the repeater role and firmware.')
-   return match[1].trim()
+   return (match[1]??match[0]).trim()
   }finally{clearTimeout(timer)}
  }
  try{
   report('Opening the USB console…')
   await new Promise(resolve=>setTimeout(resolve,1500))
-  const version=await query('ver',/^(.+\d+\.\d+.*)$/)
-  await query('get role',/^>\s*(repeater)$/i)
-  const name=await query('get name',/^>\s*(.*)$/)
-  const region=await query('region default',/^default scope is (\S+)$/)
-  const hash=await query('get path.hash.mode',/^>\s*([012])$/)
-  const local=await query('get advert.interval',/^>\s*(\d+)$/)
-  const flood=await query('get flood.advert.interval',/^>\s*(\d+)$/)
-  const wildcard=await query('region get *',/^\*\s*(.*)$/)
-  const tree:Record<string,string>={}
-  for(const key of regionNames){
-   const line=await query('region get '+key,/^(.+)$/)
-   tree[key]=/^Err - unknown region$/i.test(line)?'Missing':line
-  }
-  const filters=await query('get flood.rule',/^(.+)$/)
-  return {filters,version,name,region,hash,local,flood,wildcard,tree}
+  return await run(query)
  }finally{
   await reader.cancel().catch(()=>{})
   reader.releaseLock()
@@ -73,3 +61,99 @@ export const policy = ['del flood.rule all',
  'region denyf * except-text',
  'region save',
  'set flood.rule type=any hops=all in=none drop']
+
+async function snapshot(query:Query){
+  const version=await query('ver',/^(.+\d+\.\d+.*)$/)
+  await query('get role',/^>\s*(repeater)$/i)
+  const key=await query('get public.key',/^>\s*([0-9a-f]{64})$/i)
+  const name=await query('get name',/^>\s*(.*)$/)
+  const region=await query('region default',/^default scope is (\S+)$/)
+  const hash=await query('get path.hash.mode',/^>\s*([012])$/)
+  const local=await query('get advert.interval',/^>\s*(\d+)$/)
+  const flood=await query('get flood.advert.interval',/^>\s*(\d+)$/)
+  const wildcard=await query('region get *',/^\*\s*(.*)$/)
+  const tree:Record<string,string>={}
+  for(const key of regionNames){
+   const line=await query('region get '+key,/^(.+)$/)
+   tree[key]=/^Err - unknown region$/i.test(line)?'Missing':line
+  }
+  const filters=await query('get flood.rule',/^(.+)$/)
+  const rules:string[]=[]
+  for(const match of filters.matchAll(/(?:^|\s)(\d{1,3})=/g)){
+   rules.push(await query('get flood.rule.'+match[1],/^>\s*(.+)$/))
+  }
+  return {key,rules,filters,version,name,region,hash,local,flood,wildcard,tree}
+}
+
+export type Snapshot=Awaited<ReturnType<typeof snapshot>>
+export function readCascade(report:Report){return session(report,snapshot)}
+
+export type Selection={
+ name:string; region:string; hash:string; local:string; flood:string; replace:boolean
+}
+export function plan(before:Snapshot, target:Selection){
+ const {name,region,hash,local,flood,replace}=target
+ if(!['*',...regionNames].includes(region)||!/^\d+$/.test(local)||Number(local)%2||
+    Number(local)<60||Number(local)>240||!/^\d+$/.test(flood)||Number(flood)<3||
+    Number(flood)>168||! /^[012]$/.test(hash))throw Error('Invalid settings.')
+ const lines:string[]=[]
+ if(name!==before.name){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(name))throw Error('Invalid name.')
+  lines.push('set name '+name)
+ }
+ if(region!==before.region)lines.push('region default '+region,'region save')
+ if(hash!==before.hash)lines.push('set path.hash.mode '+hash)
+ if(local!==before.local)lines.push('set advert.interval '+local)
+ if(flood!==before.flood)lines.push('set flood.advert.interval '+flood)
+ if(replace)lines.push(...policy,'region get *','get flood.rule')
+ return lines
+}
+
+function verifyRules(after:Snapshot){
+ if(after.wildcard!=='except-text'||after.rules.length!==4||after.filters.includes('...'))
+  throw Error('Wildcard or rule count mismatch.')
+ const channels=['public','#hamradio','#rdumesh','*']
+ after.rules.forEach((line,i)=>{
+  const words=line.toLowerCase().split(/\s+/)
+  const required=[String(i+1),'type='+(i===3?'any':'grp_txt'),'channel='+channels[i],
+   'in=none','hops=all',i===3?'drop':'stop']
+  if(!required.every(word=>words.includes(word)))throw Error('Check flood rule '+(i+1)+' manually.')
+ })
+}
+
+export function applyCascade(before:Snapshot,target:Selection,report:Report){
+ const commands=plan(before,target)
+ return session(report,async query=>{
+  const fresh=await snapshot(query)
+  if(JSON.stringify(fresh)!==JSON.stringify(before))
+   throw Error('Device or settings changed since review. Read again.')
+  if(target.replace){
+   if(!/^>\s*(off$|\d+=)/i.test(before.filters)||before.filters.includes('...'))
+    throw Error('Incomplete rule summary. Review filters manually.')
+   await query('get flood.rule.4',/^(?:>\s*4\s+.+|Err - empty filter slot)$/i)
+  }
+  let last=''
+  try{
+   for(const line of commands){
+    if(line==='region get *'||line==='get flood.rule')continue // included in snapshot below
+    last=line
+    if(line.startsWith('region default ')){
+     const scope=await query(line,/^default scope is now (\S+)$/)
+     if(scope!==target.region)throw Error('Unexpected region.')
+    }else if(line.startsWith('set flood.rule')||line==='del flood.rule all'){
+     await query(line,/^OK(?: - .+)?$/)
+    }else await query(line,/^OK$/)
+   }
+   const after=await snapshot(query)
+   for(const key of ['name','region','hash','local','flood'] as const)
+    if(after[key]!==target[key])throw Error('Readback mismatch for '+key+'.')
+   if(after.key!==before.key)throw Error('Identity changed.')
+   if(target.replace)verifyRules(after)
+   else if(after.filters!==before.filters||JSON.stringify(after.rules)!==JSON.stringify(before.rules)||
+    after.wildcard!==before.wildcard)throw Error('Check the forwarding policy manually.')
+   return after
+  }catch(error){
+   throw Error('Partial changes possible. Last command: '+last+'. '+String(error)+' Read again before retrying.')
+  }
+ })
+}
