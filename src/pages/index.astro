@@ -1,7 +1,9 @@
 ---
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
-import Landscape from '../Landscape.astro'
+import { Image } from 'astro:assets'
+import neighbors from '../neighbors.png'
+import External from '../External.astro'
 import '../style.css'
 const discord='https://discord.gg/kKt8sjHrGF'
 const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
@@ -17,16 +19,17 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <header><nav class="wrap">
 <a class="brand" href="/"><img src="/nc.png" alt="North Carolina with 16 Piedmont counties highlighted"/>RDUMesh</a>
 <div><a href="#radio">Radios</a><a href="#settings">Settings</a><a href="#channels">Channels</a><a href="#map">Map</a><a href="#community">Host</a></div>
-<a class="outline" href={discord}>Join Discord ↗</a>
+<External class="outline" href={discord}>Join Discord ↗</External>
 </nav></header>
 <main>
 <section class="hero">
-<Landscape/>
-<div class="wrap"><small>Research Triangle · North Carolina</small>
-<h1>Text your neighbors.<br/>Off the grid.</h1>
+<div class="wrap"><div><small>Research Triangle · North Carolina</small>
+<h1>Text your neighbors.<br/>Off the grid.</h1></div><div>
 <p>RDUMesh is a community radio network for Raleigh, Durham, Chapel Hill and beyond. Send texts with a small MeshCore radio and your phone, even without cell service or internet.</p>
 <div class="actions"><a class="button" href="#join">Join the mesh →</a><a href="#map">Explore the map</a></div>
-</div></section>
+</div></div>
+<Image src={neighbors} widths={[640,960,1440,1920]} sizes="100vw" format="webp" quality={85} loading="eager" fetchpriority="high" alt="Neighbors use phones and pocket radios across the Triangle, linked by golden arcs from a rooftop to a community garden." />
+</section>
 <section class="wrap" id="join">
 <small>Get started</small><h2>Three steps to your first message</h2>
 <div class="cards">
@@ -37,16 +40,16 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <p><strong>SenseCAP T1000-E</strong> fits in a wallet. Use your phone as its screen.</p>
 <p><strong>Heltec T114 V2</strong> comes in kits with a display. Look for a complete kit with a battery, case and antenna.</p>
 <details id="firmware"><summary>Sold with Meshtastic?</summary>
-<p>It needs different firmware. Check the board revision in the <a href="https://flasher.meshcore.io/">MeshCore flasher ↗</a>. Back up the identity and settings and confirm how to restore them before changing firmware. Choose Bluetooth Companion for phone use.</p></details>
+<p>It needs different firmware. Check the board revision in the <External href="https://flasher.meshcore.io/">MeshCore flasher ↗</External>. Back up the identity and settings and confirm how to restore them before changing firmware. Choose Bluetooth Companion for phone use.</p></details>
 </article>
 <article id="pair">
 <small>02 · Setup</small>
 <h3>Pair your phone</h3>
-<p>Get MeshCore for <a href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</a> or <a href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</a>.</p>
+<p>Get MeshCore for <External href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</External> or <External href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</External>.</p>
 <ol>
 <li>With the antenna attached, power on the radio. Enable Bluetooth on your phone.</li>
 <li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN from its screen or instructions.</li>
-<li>Open <strong>Settings → Radio Settings</strong>. Select <strong>USA/Canada (Recommended)</strong> and save.</li>
+<li>Open <strong>Settings → Radio Settings</strong>. Note your current values before changing anything.</li>
 </ol>
 <a href="#settings">Check your settings ↓</a>
 </article>
@@ -57,7 +60,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <blockquote>Hello from Cary! Can anyone hear me?</blockquote>
 <p>A reply confirms your message made the round trip. People may take a while to answer.</p>
 <details id="quiet"><summary>No reply?</summary>
-<p>Try a window or an open spot outside. Compare the preset, channel spelling and scope with a nearby listener. <a href={discord}>Arrange a test on Discord ↗</a> and ask them to send a message back.</p></details>
+<p>Try a window or an open spot outside. Compare the preset, channel spelling and scope with a nearby listener. <External href={discord}>Arrange a test on Discord ↗</External> and ask them to send a message back.</p></details>
 </article>
 </div>
 </section>
@@ -65,15 +68,15 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="settings">
 <small>Companion reference</small>
 <h2>Radio settings</h2>
-<p>Reopen Radio Settings after saving the USA/Canada preset. Compare these four values.</p>
+<p><strong>Under review.</strong> These earlier RDUMesh values may be out of date. Confirm the current preset with <External href={discord}>local operators ↗</External> before applying changes.</p>
 <dl>
 <dt>Frequency</dt><dd>910.525 MHz</dd>
 <dt>Bandwidth</dt><dd>62.5 kHz</dd>
 <dt>Spreading factor</dt><dd>7</dd>
 <dt>Coding rate</dt><dd>5 (4/5)</dd>
 </dl>
-<details><summary>Set the local region</summary>
-<p>In the Triangle, go to Settings → Experimental Settings → Default Region Scope. Add <strong>rdu</strong> and select it as your default. Labels vary by app version.</p>
+<details><summary>How region scopes work</summary>
+<p>Earlier guidance used <strong>rdu</strong> as the local default. We’re checking which scopes apply to each channel and firmware version. Keep your existing settings until confirmed.</p>
 <p>This sets the usual reach of outgoing broadcasts. Individual channels have separate scope settings. Check those too if you can’t hear a neighbor.</p>
 </details>
 </article>
@@ -95,13 +98,13 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <div class="band"><section class="wrap" id="map">
 <div><small>Network map</small><h2>Who’s nearby?</h2>
 <p>Look for MeshCore nodes near you. Buildings, trees and antenna height affect range. A nearby marker can’t guarantee reception at home.</p>
-<a class="button" href={map}>Open MeshCore map ↗</a></div>
+<External class="button" href={map}>Open MeshCore map ↗</External></div>
 <img src="/nc.png" alt="Our 16-county region in North Carolina"/>
 </section></div>
 <section class="wrap" id="community">
 <article><small>About RDUMesh</small><h2>Built by neighbors</h2>
 <p>Volunteers across North Carolina’s Piedmont build and maintain this free messaging network. Small radios called repeaters relay messages between neighbors who can’t reach each other directly.</p>
-<a href={discord}>Meet local volunteers on Discord ↗</a></article>
+<External href={discord}>Meet local volunteers on Discord ↗</External></article>
 <article><small>Grow the network</small><h2>Host a repeater</h2>
 <p>Have a high spot with a clear view? A typical solar installation needs a small weatherproof box, antenna and panel. It runs without your Wi-Fi or household power.</p>
 <p>Share your general area on Discord. Discuss exact locations privately and agree on mounting, access and upkeep before buying anything.</p></article>
