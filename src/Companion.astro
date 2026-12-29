@@ -1,0 +1,93 @@
+<article id="configure">
+<small>03 · RDUMesh</small>
+<h3>Configure your radio</h3>
+<p>Attach the antenna, power on your radio and disconnect the MeshCore app. Use Bluetooth in Chrome or Edge.</p>
+<button id="connectRadio" class="button" hidden>Connect via Bluetooth</button>
+<form id="publicName" hidden>
+<label for="nickname">What do you want to call your companion?</label>
+<input id="nickname" autocomplete="off" required maxlength="31" placeholder="Public name"/>
+<div class="actions"><button class="button">Configure</button><button type="button" id="cancelRadio">Cancel</button></div>
+</form>
+<div role="status" aria-live="polite"><div id="meter" hidden></div></div>
+<p id="hint">Use manual setup if your browser doesn’t support Bluetooth.</p>
+<details id="manualRadio">
+<summary>Manual setup</summary>
+<p>In MeshCore, set your public name and select the <a href="#settings">US radio preset</a>. In Settings, set Default Path Hash Size to <strong>2 bytes</strong> and Default Region Scope to <strong>rdu</strong>.</p>
+<p>Add <strong>#test</strong> and <strong>#rdumesh</strong> under Channels.</p>
+</details>
+</article>
+<style>
+[hidden]{display:none!important}
+button,input{font:inherit;max-width:100%}
+button{cursor:pointer;font-weight:700}
+label{font-weight:700}
+input{box-sizing:border-box;width:100%;border:1px solid #486064;border-radius:7px;padding:9px;margin:8px 0}
+#cancelRadio{background:none;color:inherit;text-decoration:underline;border:0}
+#hint{font-size:15px}
+#meter,.button{display:block;text-align:center;padding:12px 6px;font-weight:700;border-radius:9px;width:100%}
+form .button{width:auto;padding-inline:14px}
+#meter{position:relative;isolation:isolate;overflow:hidden;background:#ebf0ee;color:#10353b}
+#meter:before{content:"";position:absolute;inset:0;background:#a9d9cf;transform-origin:left;transform:scaleX(var(--progress));z-index:-1}
+@media(prefers-reduced-motion:no-preference){#meter:before{transition:transform .25s linear}}
+#meter.done,#meter.done:before{color:white;background:#11663a}
+</style>
+<script>
+import {configure,supported} from './companion'
+const connect=document.querySelector<HTMLButtonElement>('#connectRadio')!
+const form=document.querySelector<HTMLFormElement>('#publicName')!
+const input=document.querySelector<HTMLInputElement>('#nickname')!
+const cancel=document.querySelector<HTMLButtonElement>('#cancelRadio')!
+const hint=document.querySelector<HTMLElement>('#hint')!
+const meter=document.querySelector<HTMLElement>('#meter')!
+function progress(n:number,text:string){
+ form.hidden=connect.hidden=true
+ meter.hidden=false
+ meter.classList.toggle('done',n===100)
+ meter.style.setProperty('--progress',String(n/100))
+ if(meter.textContent!==text)meter.textContent=text
+}
+function ask(name:string,signal:AbortSignal){
+ return new Promise<string>((resolve,reject)=>{
+  form.hidden=false
+  meter.hidden=true
+  input.value=name
+  input.setCustomValidity('')
+  input.focus()
+  hint.textContent='Your name is public. Configure applies the US preset, local routing, #test and #rdumesh.'
+  const stop=()=>reject(Error(signal.aborted?'Disconnected':'Canceled'))
+  if(signal.aborted)return stop()
+  signal.addEventListener('abort',stop,{once:true})
+  cancel.onclick=stop
+  form.onsubmit=e=>{
+   e.preventDefault()
+   const value=input.value.trim()
+   if(!value||new TextEncoder().encode(value).length>31||/[\x00-\x1f]/.test(value)){
+    input.setCustomValidity('Choose a public name of 1–31 bytes.')
+    input.reportValidity()
+    return
+   }
+   signal.removeEventListener('abort',stop)
+   progress(40,'Checking settings…')
+   resolve(value)
+  }
+  input.oninput=()=>input.setCustomValidity('')
+ })
+}
+if(supported){
+ connect.hidden=false
+ hint.textContent='If asked for a PIN, use the screen code or the default 123456.'
+ connect.onclick=async()=>{
+  progress(2,'Choose your radio…')
+  hint.textContent=''
+  try{
+   await configure(progress,ask)
+   progress(100,'Done.')
+   hint.textContent='Your radio is ready. Pair your phone in step 4.'
+  }catch(e){
+   meter.hidden=form.hidden=true
+   connect.hidden=false
+   hint.textContent=e instanceof DOMException?'Check Bluetooth or use manual setup.':e instanceof Error&&e.message==='Recheck radio'?'Some changes may have saved. Reconnect to check.':e instanceof Error&&e.message==='Canceled'?'Canceled. No changes made.':(e instanceof Error?e.message:'Connection failed')+'. Try again or use manual setup.'
+  }finally{input.value='';form.onsubmit=null;cancel.onclick=null}
+ }
+}
+</script>

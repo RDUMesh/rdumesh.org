@@ -80,7 +80,7 @@ summary{font-size:17px}
 @media(min-width:961px){
  .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
  .cards article{grid-column:span 2}
- .cards #configure,.cards #test{grid-column:span 3}
+ .cards #pair,.cards #test{grid-column:span 3}
 }
 code{font-size:.92em;font-weight:700}
 pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}

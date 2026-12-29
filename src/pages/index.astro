@@ -1,4 +1,5 @@
 ---
+import Companion from '../Companion.astro'
 import Site from '../Site.astro'
 import External from '../External.astro'
 const discord='https://discord.gg/kKt8sjHrGF'
@@ -38,26 +39,17 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <li>Select <strong>Flash!</strong> and follow the prompts.</li>
 </ol>
 </article>
+<Companion/>
 <article id="pair">
-<small>03 · Bluetooth</small>
+<small>04 · Bluetooth</small>
 <h3>Pair your phone</h3>
 <p>Get MeshCore for <External href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</External> or <External href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</External>.</p>
 <ol>
-<li>With the antenna attached, power on the radio. Enable Bluetooth on your phone.</li>
+<li>Turn on Bluetooth on your phone.</li>
 <li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN shown on its screen.
 <br/><strong>No screen?</strong> The default PIN is <code>123456</code>. If you’ve changed it, use your current PIN.</li>
 </ol>
-<p>Check that the app shows your radio’s name.</p>
-</article>
-<article id="configure">
-<small>04 · RDUMesh</small>
-<h3>Configure with local settings</h3>
-<p>Check your <a href="#settings">radio preset</a>, then open <strong>Settings</strong> in MeshCore.</p>
-<ol>
-<li>Open <strong>Default Region Scope</strong>. Tap + for each name: <code>rdu</code>, <code>us-nc</code>, <code>us-southeast</code>, <code>us-east</code>, <code>us</code>. Select <strong>rdu</strong> as your default.</li>
-<li>Return to the main <strong>Settings</strong> screen. Set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong>.</li>
-<li>For each channel, open <strong>⋮ → Set Region Scope</strong>. Choose a <a href="#regions">region</a> and check the channel header.</li>
-</ol>
+<p>In Settings → Default Region Scope, tap + for each of the <a href="#regions">five regions</a>. Choose <strong>rdu</strong>. In each channel, use <strong>⋮ → Set Region Scope</strong> to choose its reach.</p>
 </article>
 <article id="test">
 <small>05 · First message</small>
@@ -74,7 +66,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="settings">
 <small>Companion reference</small>
 <h2>Radio settings</h2>
-<p><strong>Under review.</strong> These earlier RDUMesh values may be out of date. Confirm the current preset with <External href={discord}>local operators ↗</External> before applying changes.</p>
+<p>Step 3 uses these US preset values. Local guidance is under review. <External href={discord}>Ask a local operator ↗</External> if you’re unsure.</p>
 <dl>
 <dt>Frequency</dt><dd>910.525 MHz</dd>
 <dt>Bandwidth</dt><dd>62.5 kHz</dd>
