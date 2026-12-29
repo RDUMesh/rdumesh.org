@@ -1,0 +1,40 @@
+---
+const wave = (x:number) => Math.sin(x*413.74)*.5+.5
+---
+<svg preserveAspectRatio="none" viewBox="0 0 1000 540" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bcdcd8"/><stop offset=".63" stop-color="#ffdcaf"/></linearGradient>
+  <linearGradient id="fade"><stop stop-color="#fbf6ec"/><stop offset=".45" stop-color="#fbf6ec" stop-opacity="0"/></linearGradient>
+  <path id="pine" d="M0 0l-6 21 3-1-7 14 5-2-9 17 7-3-11 19 15-3v8h6v-8l15 3-11-19 7 3-9-17 5 2-7-14 3 1Z"/>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H1000V540H0z"/>
+ <circle cx="502" cy="238" r="120" fill="#ff975d"/>
+ <g fill="#fff6da" opacity=".7">
+ {Array.from({length:15},(_,i)=><ellipse cx={170+wave(i)*800} cy={120+wave(i+20)*140} rx={30+wave(i+7)*75} ry={1+i%3}/>)}
+ </g>
+ <path fill="#dea480" d="M0 310Q160 210 390 300T760 270Q860 220 1000 235V540H0"/>
+ <g fill="#7b9292">
+ {Array.from({length:48},(_,i)=><rect x={296+i*7} y={324-wave(i)*30} width="10" height="50"/>)}
+ <path d="M395 330v-45h6v-8h12v8h6v45m12 0v-62l10-12 10 12v62m15 0v-40h23v40"/>
+ </g>
+ <path d="M0 324Q160 270 380 324T800 290L1000 244V540H0" fill="#547a7d"/>
+ <path fill="#accacc" d="M0 359H910V540H0z"/>
+ {Array.from({length:60},(_,i)=><ellipse fill="#ffe0aa" cx={505+(wave(i)-.5)*(80+i*3)} cy={360+i*2.7} rx={wave(i+4)*42} ry="1.5"/>)}
+ <g stroke="#103a42" stroke-width="4" fill="none" transform="translate(710 110)">
+ <path d="M-32 240L0 28 32 240M0 0V70M-17 80H17M-24 159H24M-9 86L14 126 -20 163 28 211H-28L20 163 -14 126 9 86"/>
+ <circle r="8" fill="#da452d" stroke="none"/>
+ {[25,45,65].map(r=><path stroke-linecap="round" d={`M${-r*.75} ${-r*.66}a${r} ${r} 0 0 0 0 ${r*1.32}M${r*.75} ${-r*.66}a${r} ${r} 0 0 1 0 ${r*1.32}`}/>)}
+ </g>
+ {[0,1,2].map(i=>{
+ const y=(x:number)=>[385,465,535][i]-Math.sin(x/98+i)*16-Math.max(0,x-490)*[.25,.32,.31][i]
+ return <g fill={['#285d60','#16464b','#0b303a'][i]}>
+ <polygon points={'0,540 '+Array.from({length:101},(_,n)=>n*10+','+y(n*10)).join(' ')+' 1000,540'}/>
+ {Array.from({length:200},(_,n)=>{
+ const h=8+wave(n+i*5)*(18+i*16+Math.max(0,n-165)*i*2)
+ return <use href="#pine" transform={`translate(${n*5} ${y(n*5)-h*.84}) scale(${h/70})`}/>
+ })}
+ </g>})}
+ <path filter="url(#paper)" opacity=".14" d="M0 0H1000V540H0z"/>
+ <path fill="url(#fade)" d="M0 0H1000V540H0z"/>
+</svg>

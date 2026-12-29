@@ -1,0 +1,17 @@
+services:
+  site:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.rdumesh.entrypoints: websecure
+      traefik.http.routers.rdumesh.rule: Host(`rdumesh.brandyapple.com`)
+      traefik.http.routers.rdumesh.tls.certresolver: myresolver
+      traefik.http.services.rdumesh.loadbalancer.server.port: "80"
+networks:
+  traefik:
+    external: true
