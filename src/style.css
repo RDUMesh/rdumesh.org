@@ -27,7 +27,7 @@ section.wrap{padding:44px 0}
 h2{font-size:clamp(32px,3vw,44px);margin:10px 0 28px}
 h3{font-size:24px;letter-spacing:-.035em;margin:22px 0 10px}
 
-.cards,#guides,#community{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cards,#guides,#community{display:grid;grid-template-columns:1fr;gap:20px}
 .cards article{padding:clamp(18px,2vw,28px);border:1px solid #c7d7d2;background:white;border-radius:15px}
 #guides,#community{grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
 #guides{border-top:1px solid #ccd9d5}
@@ -54,7 +54,6 @@ details{border-bottom:1px solid #ccd9d5;padding:18px 0;scroll-margin:24px}
 @media(max-width:960px){
 nav{flex-wrap:wrap;gap:14px}
 nav div{order:3;width:100%;justify-content:space-between;gap:6px}
-.cards{grid-template-columns:1fr}
 .hero p{font-size:17px}
 }
 @media(max-width:740px){
@@ -78,9 +77,8 @@ summary{font-size:17px}
 }
 #pair a{white-space:nowrap}
 @media(min-width:961px){
- .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
- .cards article{grid-column:span 2}
- .cards #pair,.cards #test{grid-column:span 3}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+ .cards #test{grid-column:1/-1;justify-self:center;width:calc((100% - 20px)/2)}
 }
 code{font-size:.92em;font-weight:700}
 pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}
