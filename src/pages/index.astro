@@ -31,7 +31,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <Image src={neighbors} widths={[640,960,1440,1920]} sizes="100vw" format="webp" quality={85} loading="eager" fetchpriority="high" alt="Neighbors use phones and pocket radios across the Triangle, linked by golden arcs from a rooftop to a community garden." />
 </section>
 <section class="wrap" id="join">
-<small>Get started</small><h2>Three steps to your first message</h2>
+<small>Get started</small><h2>Five steps to your first message</h2>
 <div class="cards">
 <article id="radio">
 <small>01 · Hardware</small>
@@ -39,22 +39,33 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <p><External href="https://muzi.works/products/seeed-studio-sensecap-meshtracker-x1">SenseCAP MeshTracker X1 ↗</External><br/>Card-sized with USB-C charging. Muzi Works lists it with Meshtastic.</p>
 <p><External href="https://www.amazon.com/Meshtastic-Assembly-Ultra-Low-Bluetooth-Compatible/dp/B0H39MX8MP/">Mesh Node T096 ↗</External><br/>Look for the assembled kit with a case and 3,000 mAh battery on Amazon.</p>
 <p>Before buying, check that the exact model supports US 915 MHz and <strong>MeshCore Bluetooth Companion</strong> firmware.</p>
-<details id="firmware"><summary>Sold with Meshtastic?</summary>
-<p>It needs different firmware. Check the board revision in the <External href="https://flasher.meshcore.io/">MeshCore flasher ↗</External>. Back up the identity and settings and confirm how to restore them before changing firmware. Choose Bluetooth Companion for phone use.</p></details>
+</article>
+<article id="firmware">
+<small>02 · Firmware</small>
+<h3>Flash firmware</h3>
+<p>Already running MeshCore Bluetooth Companion? Skip to step 3.</p>
+<p>Back up any existing identity and settings. Check how to restore them before flashing.</p>
+<p>Connect by USB with a data cable. In the <External href="https://flasher.meshcore.io/">MeshCore flasher ↗</External>, select your exact board revision and <strong>Bluetooth Companion</strong>. Follow the prompts for your board.</p>
 </article>
 <article id="pair">
-<small>02 · Setup</small>
+<small>03 · Bluetooth</small>
 <h3>Pair your phone</h3>
 <p>Get MeshCore for <External href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</External> or <External href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</External>.</p>
 <ol>
 <li>With the antenna attached, power on the radio. Enable Bluetooth on your phone.</li>
 <li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN from its screen or instructions.</li>
-<li>Open <strong>Settings → Radio Settings</strong>. Note your current values before changing anything.</li>
 </ol>
-<a href="#settings">Check your settings ↓</a>
+<p>Check that the app shows your radio’s name.</p>
+</article>
+<article id="configure">
+<small>04 · RDUMesh</small>
+<h3>Configure with local settings</h3>
+<p>Open <strong>Settings → Radio Settings</strong> and note your current values.</p>
+<p>Our <a href="#settings">radio settings and region guidance ↓</a> are under review. Confirm the current preset and region scope with <External href={discord}>local operators ↗</External> before making changes.</p>
+<p>Save any changes, then reopen settings to check that they stuck.</p>
 </article>
 <article id="test">
-<small>03 · First message</small>
+<small>05 · First message</small>
 <h3>Say hello on #test</h3>
 <p>Under <strong>Channels</strong>, add a hashtag channel called <strong>#test</strong>. Try a message like this one.</p>
 <blockquote>Hello from Cary! Can anyone hear me?</blockquote>

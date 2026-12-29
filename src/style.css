@@ -77,3 +77,8 @@ summary{font-size:17px}
 .band img{width:80%}
 }
 #pair a{white-space:nowrap}
+@media(min-width:961px){
+ .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .cards article{grid-column:span 2}
+ .cards #configure,.cards #test{grid-column:span 3}
+}
