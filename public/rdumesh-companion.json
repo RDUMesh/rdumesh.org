@@ -65,6 +65,24 @@
       "secret": "e1ad578d25108e344808f30dfdaaf926",
       "region_scope_name": "#rdu",
       "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#chathammesh",
+      "secret": "1baa2d41e45cb0a85b5df2b3b65835ad",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#chathamCERT",
+      "secret": "d3cd5fd263f4917d0d0219c4227925ff",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#fearringtonCERT",
+      "secret": "6eb32058a3904a077b0bb3ce7a33d208",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
     }
   ],
   "region_transport_keys": [

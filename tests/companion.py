@@ -15,7 +15,7 @@ with sync_playwright() as p:
     profile=t.request.get(sys.argv[1]+link.get_attribute('href')).json()
     def key(label):
         return hashlib.sha256(label.encode()).hexdigest()[:32]
-    channels='#test #rdumesh #raleigh #cary #apex #durham #bullcity #hamradio #2600 #emergency'.split()
+    channels='#test #rdumesh #raleigh #cary #apex #durham #bullcity #hamradio #2600 #emergency #chathammesh #chathamCERT #fearringtonCERT'.split()
     assert set(re.findall(r'#\w+',t.inner_text('#channels')))==set(channels)
     regions='#rdu #us-nc #us-southeast #us-east #us'.split()
     # Exact match also excludes identity, private channels, location and contacts.
@@ -24,4 +24,4 @@ with sync_playwright() as p:
         'channels':[dict(name=n,secret=key(n),region_scope_name='#rdu',region_scope_key=key('#rdu')) for n in channels],
         'region_transport_keys':[dict(name=n,key=key(n)) for n in regions]
     }
-    print('Phone flow, radio preset, ten scoped channels and five regions passed')
+    print('Phone flow, radio preset, 13 scoped channels and five regions passed')
