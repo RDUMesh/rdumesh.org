@@ -5,11 +5,6 @@ import Landscape from '../Landscape.astro'
 import '../style.css'
 const discord='https://discord.gg/kKt8sjHrGF'
 const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
-const steps=[
- ['radio','Choose a radio','Find a pocket-sized radio that works with your phone.','M8 7V2m-3 5h14v15H5zM8 10h8v5H8zM9 18h1m4 0h1'],
- ['pair','Set it up','Pair your phone and check the local radio settings.','M5 7l13 10-6 5V2l6 5L5 17'],
- ['test','Say hello','Send your first message and check that it got through.','M21 12a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4ZM8 12h.1m4 0h.1m4 0h.1']
-]
 ---
 <!doctype html>
 <html lang="en"><head>
@@ -21,7 +16,7 @@ const steps=[
 <body>
 <header><nav class="wrap">
 <a class="brand" href="/"><img src="/nc.png" alt="North Carolina with 16 Piedmont counties highlighted"/>RDUMesh</a>
-<div><a href="#join">Get started</a><a href="#guides">Quick guides</a><a href="#map">Map</a><a href="#community">Community</a></div>
+<div><a href="#radio">Radios</a><a href="#settings">Settings</a><a href="#channels">Channels</a><a href="#map">Map</a><a href="#community">Host</a></div>
 <a class="outline" href={discord}>Join Discord ↗</a>
 </nav></header>
 <main>
@@ -34,65 +29,90 @@ const steps=[
 </div></section>
 <section class="wrap" id="join">
 <small>Get started</small><h2>Three steps to your first message</h2>
-<div class="cards">{steps.map(([id,title,desc,path],i)=>
-<a href={'#'+id}>
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={path}/></svg>
-<b>0{i+1}</b><h3>{title} <span>→</span></h3>{desc}</a>)}</div>
+<div class="cards">
+<article id="radio">
+<small>01 · Hardware</small>
+<h3>Choose a radio</h3>
+<p>For a phone, look for a US 915 MHz radio with <strong>MeshCore Bluetooth Companion</strong> installed.</p>
+<p><strong>SenseCAP T1000-E</strong> fits in a wallet. Use your phone as its screen.</p>
+<p><strong>Heltec T114 V2</strong> comes in kits with a display. Look for a complete kit with a battery, case and antenna.</p>
+<details id="firmware"><summary>Sold with Meshtastic?</summary>
+<p>It needs different firmware. Check the board revision in the <a href="https://flasher.meshcore.io/">MeshCore flasher ↗</a>. Back up the identity and settings and confirm how to restore them before changing firmware. Choose Bluetooth Companion for phone use.</p></details>
+</article>
+<article id="pair">
+<small>02 · Setup</small>
+<h3>Pair your phone</h3>
+<p>Get MeshCore for <a href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</a> or <a href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</a>.</p>
+<ol>
+<li>With the antenna attached, power on the radio. Enable Bluetooth on your phone.</li>
+<li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN from its screen or instructions.</li>
+<li>Open <strong>Settings → Radio Settings</strong>. Select <strong>USA/Canada (Recommended)</strong> and save.</li>
+</ol>
+<a href="#settings">Check your settings ↓</a>
+</article>
+<article id="test">
+<small>03 · First message</small>
+<h3>Say hello on #test</h3>
+<p>Under <strong>Channels</strong>, add a hashtag channel called <strong>#test</strong>. Try a message like this one.</p>
+<blockquote>Hello from Cary! Can anyone hear me?</blockquote>
+<p>A reply confirms your message made the round trip. People may take a while to answer.</p>
+<details id="quiet"><summary>No reply?</summary>
+<p>Try a window or an open spot outside. Compare the preset, channel spelling and scope with a nearby listener. <a href={discord}>Arrange a test on Discord ↗</a> and ask them to send a message back.</p></details>
+</article>
+</div>
 </section>
 <section class="wrap" id="guides">
-<aside><small>Quick guides</small><h2>At the radio</h2>Already paired? Jump to <a href="#settings">settings</a> or <a href="#channels">channels</a>.</aside>
-<article>
-<details id="radio"><summary>Which radio should I buy?</summary>
-<p>For phone messaging, look for a US 915 MHz radio with <strong>MeshCore Bluetooth Companion</strong> firmware installed. A card fits in your pocket. A model with a screen makes pairing easier.</p>
-<p>Check that the battery and antenna are included. A Meshtastic listing alone doesn’t mean it’s ready for this network.</p>
-<a href="https://rdumesh.org/recommended-hardware/">Compare hardware ↗</a> · <a href="#pair">Next → Pair</a></details>
-<details id="pair"><summary>How do I pair my phone?</summary>
-<ol><li>Check the antenna is attached before powering up. Turn on Bluetooth.</li><li>Open the <a href="https://meshcore.io/">MeshCore app</a>, tap Connect and choose your radio.</li><li>Enter the code shown on the radio or in its setup instructions. Check the app displays your radio’s name.</li></ol>
-<a href="#settings">Next → Check settings</a></details>
-<details id="settings"><summary>What radio settings do I use?</summary>
-<p>In the app, open Settings → Radio Settings. Note your current values. For a new local Companion, select <strong>USA/Canada (Recommended)</strong>, save and check the values again.</p>
-<p>Region scoping is a separate setting. If you’re already on another mesh, check with local operators before changing it.</p>
-<a href="https://rdumesh.org/meshcore-region-scoping-setup-guide/">Region guide ↗</a> · <a href="#test">Next → Test</a></details>
-<details id="test"><summary>How do I send a test?</summary>
-<p>In Channels, add a hashtag channel named <strong>#test</strong>. Arrange for a neighbor on the same channel to listen. Send “Hello from Durham, did anyone hear me?” and ask for a reply.</p>
-<p>A reply confirms the round trip. A send indicator alone doesn’t. Give people time to respond.</p>
-<a href="#quiet">No reply?</a> · <a href="#channels">Find local channels</a></details>
-<details id="channels"><summary>Where do people chat?</summary>
-<p>Use <strong>#test</strong> for radio checks and <strong>#rdumesh</strong> for network talk. Try <strong>#raleigh</strong>, <strong>#durham</strong>, <strong>#cary</strong> or <strong>#apex</strong> for neighbors.</p>
-<p>Treat hashtag channels as public. Leave addresses and private information out.</p>
-<a href="https://rdumesh.org/rdumesh-channels/">Full channel list ↗</a></details>
-<details id="quiet"><summary>Connected, but nobody answers?</summary>
-<p>Bluetooth connects you to your radio. Try a clear outdoor spot or a window. Compare the preset, hashtag spelling and region scope with a nearby listener. Ask them to send a message back.</p>
-<a href={discord}>Arrange a radio check on Discord ↗</a></details>
-<details id="firmware"><summary>Does my radio need firmware?</summary>
-<p>If the MeshCore app already reads your Companion, skip flashing. Otherwise check the exact board revision, back up any existing identity and settings, and confirm how to restore them. For a phone, look for Bluetooth Companion in the <a href="https://flasher.meshcore.io/">web flasher</a>.</p>
-<p>If you’re unsure which build fits, <a href={discord}>ask before flashing</a>.</p></details>
+<article id="settings">
+<small>Companion reference</small>
+<h2>Radio settings</h2>
+<p>Reopen Radio Settings after saving the USA/Canada preset. Compare these four values.</p>
+<dl>
+<dt>Frequency</dt><dd>910.525 MHz</dd>
+<dt>Bandwidth</dt><dd>62.5 kHz</dd>
+<dt>Spreading factor</dt><dd>7</dd>
+<dt>Coding rate</dt><dd>5 (4/5)</dd>
+</dl>
+<details><summary>Set the local region</summary>
+<p>In the Triangle, go to Settings → Experimental Settings → Default Region Scope. Add <strong>rdu</strong> and select it as your default. Labels vary by app version.</p>
+<p>This sets the usual reach of outgoing broadcasts. Individual channels have separate scope settings. Check those too if you can’t hear a neighbor.</p>
+</details>
+</article>
+<article id="channels">
+<small>On the mesh</small>
+<h2>Channels</h2>
+<p>Everyone starts in Public. Add hashtag channels for specific conversations. Keep personal details off public channels.</p>
+<dl>
+<dt>Radio checks</dt><dd>#test</dd>
+<dt>Network talk</dt><dd>#rdumesh</dd>
+<dt>Raleigh &amp; Wake</dt><dd>#raleigh · #cary · #apex</dd>
+<dt>Durham</dt><dd>#durham · #bullcity</dd>
+</dl>
+<details><summary>More channels and etiquette</summary>
+<p>Try <strong>#hamradio</strong> for amateur radio and <strong>#2600</strong> for hacker culture. Keep test traffic out of <strong>#emergency</strong>. Don’t rely on anyone monitoring the mesh for emergencies.</p>
+</details>
 </article>
 </section>
 <div class="band"><section class="wrap" id="map">
 <div><small>Network map</small><h2>Who’s nearby?</h2>
-<p>Explore mapped MeshCore nodes around the Triangle. Buildings, terrain and antenna height affect your range. A nearby marker can’t guarantee reception at home.</p>
+<p>Look for MeshCore nodes near you. Buildings, trees and antenna height affect range. A nearby marker can’t guarantee reception at home.</p>
 <a class="button" href={map}>Open MeshCore map ↗</a></div>
 <img src="/nc.png" alt="Our 16-county region in North Carolina"/>
 </section></div>
-<section class="wrap" id="community"><small>Community</small><h2>Help the mesh grow</h2>
-<p>Got a good view from your rooftop? A repeater can relay messages between neighbors who can’t hear each other directly. Talk with local volunteers before buying equipment.</p>
-<div class="actions"><a href="https://rdumesh.org/repeater-host-faq/">Hosting FAQ ↗</a><a href={discord}>Meet us on Discord ↗</a><a href="https://rdumesh.org/about-rdumesh/">About RDUMesh ↗</a></div>
+<section class="wrap" id="community">
+<article><small>About RDUMesh</small><h2>Built by neighbors</h2>
+<p>Volunteers across North Carolina’s Piedmont build and maintain this free messaging network. Small radios called repeaters relay messages between neighbors who can’t reach each other directly.</p>
+<a href={discord}>Meet local volunteers on Discord ↗</a></article>
+<article><small>Grow the network</small><h2>Host a repeater</h2>
+<p>Have a high spot with a clear view? A typical solar installation needs a small weatherproof box, antenna and panel. It runs without your Wi-Fi or household power.</p>
+<p>Share your general area on Discord. Discuss exact locations privately and agree on mounting, access and upkeep before buying anything.</p></article>
 </section>
 </main>
 <script>
 function reveal(){
  const item=document.getElementById(location.hash.slice(1))
- if(item instanceof HTMLDetailsElement){
- item.open=true
- item.scrollIntoView()
- item.querySelector('summary')?.focus({preventScroll:true})
- }
+ if(item instanceof HTMLDetailsElement) item.open=true
 }
 addEventListener('hashchange',reveal)
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
- if(a.getAttribute('href')===location.hash) reveal()
-}))
 reveal()
 </script>
 </body></html>

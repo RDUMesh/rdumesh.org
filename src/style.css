@@ -5,7 +5,7 @@ nav,nav div,.brand,.actions,#map{display:flex;align-items:center;gap:32px}
 nav,#map{justify-content:space-between}
 nav{padding:19px 0}
 a{color:#126761;font-weight:700;text-underline-offset:4px}
-nav a,.cards a,.button{text-decoration:none;color:inherit}
+nav a,.button{text-decoration:none;color:inherit}
 nav a{font-size:15px}
 a:hover,summary:hover{color:#b53923}
 .brand{font:bold 27px 'Manrope Variable';letter-spacing:-1.4px;gap:9px}
@@ -14,26 +14,32 @@ a:hover,summary:hover{color:#b53923}
 .button{background:#bc4229;color:white;border:0;padding:15px 24px}
 .button:hover{background:#94321f;color:white}
 .hero{position:relative;isolation:isolate;background:#fbf6ec;overflow:hidden}
-.hero svg{position:absolute;right:0;bottom:0;height:100%;width:69%;z-index:-1}
-.hero .wrap{padding:clamp(66px,6vw,104px) 0}
-small,b{font:bold 12px 'DM Sans Variable';text-transform:uppercase;letter-spacing:2px;color:#ac3925}
+.hero svg{position:absolute;right:0;bottom:0;height:100%;width:49%;z-index:-1}
+.hero .wrap{padding:clamp(38px,4vw,74px) 0}
+small{font:bold 12px 'DM Sans Variable';text-transform:uppercase;letter-spacing:2px;color:#ac3925}
 small:before{content:'';display:inline-block;width:25px;border-top:2px solid;vertical-align:middle;margin-right:11px}
 h1,h2,h3{font-family:'Manrope Variable';font-weight:800;letter-spacing:-.05em;line-height:1.08;margin:15px 0;color:#10353b}
-h1{font-size:clamp(44px,4.65vw,70px)}
+h1{font-size:min(4.15vw,58px);max-width:51%}
 p{max-width:60ch}
-.hero p{font-size:19px;max-width:min(45%,490px);margin:23px 0 30px}
-section.wrap{padding:62px 0}
+.hero p{font-size:19px;max-width:min(49%,490px);margin:23px 0 30px}
+section.wrap{padding:44px 0}
 h2{font-size:clamp(32px,3vw,44px);margin:10px 0 28px}
 h3{font-size:24px;letter-spacing:-.035em;margin:22px 0 10px}
-.cards,#guides{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.cards a{padding:26px;border:1px solid #d5dfd8;background:white;border-radius:15px;color:#486064;font-weight:400}
-.cards a:hover{border-color:#18766e;background:#f2faf6}
-.cards svg{width:48px;padding:10px;background:#def0e8;border-radius:12px;color:#13655c}
-b,span{float:right}
-b{margin-top:12px;font-size:15px}
-span{color:#b83f28}
-#guides{border-top:1px solid #ccd9d5;grid-template-columns:1fr 2fr;gap:8%}
-summary{font-size:20px;font-weight:700;cursor:pointer;list-style:none}
+
+.cards,#guides,#community{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cards article{padding:clamp(18px,2vw,28px);border:1px solid #c7d7d2;background:white;border-radius:15px}
+#guides,#community{grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+#guides{border-top:1px solid #ccd9d5}
+article{scroll-margin:24px}
+li+li{margin-top:10px}
+ol{padding-left:1.25em}
+blockquote{background:#e6f3ed;border-radius:14px 14px 14px 0;margin:0;padding:16px;font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid #ccd9d5}
+dd{text-align:right;padding-left:10px;font-weight:700}
+:focus-visible{outline:3px solid #126761;outline-offset:4px}
+.band :focus-visible{outline-color:white}
+summary{font-size:18px;font-weight:700;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:after{float:right;content:'+';color:#b83f28}
 details[open] summary:after{content:'−'}
@@ -47,8 +53,8 @@ details{border-bottom:1px solid #ccd9d5;padding:18px 0;scroll-margin:24px}
 @media(max-width:960px){
 nav{flex-wrap:wrap;gap:14px}
 nav div{order:3;width:100%;justify-content:space-between;gap:6px}
-.hero svg{right:-9%;width:76%}
-.cards a{padding:17px}
+.cards{grid-template-columns:1fr}
+.hero p{font-size:17px}
 }
 @media(max-width:740px){
 body{font-size:16px}
@@ -60,14 +66,20 @@ nav a{font-size:13px}
 .hero svg{position:static;width:100%;height:auto;order:2;mask-image:linear-gradient(transparent,#000 24%)}
 .hero .wrap{padding:42px 0 0}
 small{font-size:10px;letter-spacing:1.4px}
-h1{font-size:9.2vw}
+h1{font-size:9.2vw;max-width:none}
 .hero p{max-width:none;font-size:17px;margin:16px 0 22px}
 .actions{font-size:15px;gap:16px}
 .button{padding:13px 16px}
-.cards,#guides{grid-template-columns:1fr;gap:12px}
-section.wrap{padding:38px 0}
+.cards,#guides,#community{grid-template-columns:1fr;gap:28px}
+section.wrap{padding:32px 0}
 h3{margin:8px 0}
 summary{font-size:17px}
 #map{flex-direction:column}
 .band img{width:80%}
 }
+@media(min-width:741px){
+ .hero .wrap{padding-right:min(45vw,580px)}
+ .hero h1{max-width:none}
+ .hero p{max-width:490px}
+}
+#pair a{white-space:nowrap}
