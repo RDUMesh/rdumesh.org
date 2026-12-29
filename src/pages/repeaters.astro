@@ -6,27 +6,26 @@ const discord='https://discord.gg/kKt8sjHrGF'
 ---
 <Site title="Repeater setup">
 <main class="wrap guide operators">
-<small>Operator guide</small>
+<small>KeyMind Cascade · Operator guide</small>
 <h1>Repeater setup</h1>
-<p>Offering a rooftop or a sunny spot? <a href="/host/">See what hosting involves →</a></p>
 <Configurator/>
-<section>
-<h2>Choose your firmware</h2>
-<p>RDUMesh recommends <strong>KeyMind Cascade</strong> for supported repeaters. In the <External href="https://mikecarper.github.io/MeshCore/firmware_picker/">Cascade firmware picker ↗</External>, choose Repeater and match your exact board and revision.</p>
-<p>Back up your identity and configuration first. Keep a working firmware file and a way to recover the radio locally.</p>
-</section>
-<section id="filters">
-<h2>Limit outside traffic and bot spam</h2>
-<p>Channel filters can restrict which incoming regions a repeater relays. Changing the default region alone won’t filter incoming traffic.</p>
-<p>Check the firmware and current rules in the repeater CLI.</p>
-<pre><code>ver
-get flood.rule</code></pre>
-<p><strong>Proposed RDUMesh defaults.</strong> Operators at Eastern and Kildare report using this approach on Cascade 1.17.x and 1.18. Check support on your exact build before replacing any rules.</p>
-<ol><li>Exempt unscoped group text on Public, #hamradio and #rdumesh from the final drop.</li>
-<li>Restrict wildcard forwarding to text exceptions.</li>
-<li>Drop other unscoped floods. Normally scoped traffic still follows the repeater’s regional policy.</li></ol>
-<p>The default region controls outgoing scope. Configure it before the wildcard filter because setting it to * can reopen unscoped flooding. Verify with <code>region get *</code> and <code>get flood.rule</code>.</p>
-<p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade filtering reference ↗</External> · <External href={discord}>Ask local operators ↗</External></p>
-</section>
-</main></Site>
-<style>.operators{max-width:1040px}.operators>section p{max-width:70ch}</style>
+<div class="help">
+<article>
+<h2>Before you connect</h2>
+<p>Choose <strong>Repeater</strong> in the <External href="https://mikecarper.github.io/MeshCore/firmware_picker/">Cascade firmware picker ↗</External>. Match the board revision and back up your identity and settings before flashing.</p>
+<p>Offering a location? <a href="/host/">Host a repeater →</a></p>
+</article>
+<article id="filters">
+<h2>How filtering works</h2>
+<p>The Eastern and Kildare proposal replaces every rule. It exempts unscoped group text on Public, #hamradio and #rdumesh from the final drop. Other unscoped floods are dropped.</p>
+<p>To retain local limits, choose <strong>Keep existing rules</strong>. Setting the default to * can reopen wildcard forwarding. Check <code>region get *</code> and <code>get flood.rule</code> after changes.</p>
+<p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade reference ↗</External> · <External href={discord}>Discord ↗</External></p>
+</article>
+</div></main></Site>
+<style>
+.operators{max-width:1120px;padding-top:24px}
+h1{font-size:clamp(32px,4vw,46px);margin:6px 0}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:5%;font-size:16px;margin-top:24px}
+.help h2{font-size:24px;margin:0}
+@media(max-width:740px){.help{display:block}}
+</style>

@@ -4,85 +4,80 @@ const base=['region def '+regions.join(' ')]
 
 ---
 <section id="setup">
-<small>KeyMind Cascade · Repeater only</small>
-<h2>Review your repeater</h2>
-<p>Connect a Cascade repeater with a USB data cable. Close other serial consoles, then select its port in desktop Chrome or Edge.</p>
 <div class="actions">
 <button class="button" id="read">Read repeater via USB</button>
-<button id="manual">Build a new configuration manually</button>
+<button id="manual">Configure manually</button>
 </div>
-<p id="progress" role="status">Reading makes no changes. USB writes are optional and require a separate confirmation. Settings stay in this browser.</p>
+<p id="intro">Use desktop Chrome or Edge with a USB data cable. Close other serial apps. Reading makes no changes.</p>
+<p id="progress" role="status"></p>
 <p id="outcome" role="status" tabindex="-1"></p>
+<div id="editor" hidden>
 <div id="review" hidden>
-<p id="version"></p>
-<button id="snapshot">Download current settings (.json)</button>
-<p>This local record covers the settings and rules read here. Keep a separate recovery backup of your identity and configuration.</p>
+<div class="device"><span id="version"></span><button id="snapshot">Save current settings (.json)</button></div>
 <label id="naming" hidden>Choose a public repeater name
 <input form="config" name="node" id="node" maxlength="24" autocomplete="off" placeholder="Example: Oak Hill" disabled required/>
 <span>Use 1–24 letters, digits, spaces, periods, underscores or hyphens. Avoid private addresses.</span>
 </label>
-<div id="diff">
+</div>
+<div class="panel">
+<form id="config">
+<label>Default region
+<select name="region">
+<option value="*">* Wildcard</option>
+{regions.slice().reverse().map(region=><option>{region}</option>)}
+</select></label>
+<label>Path hash
+<select name="hash">
+<option value="2">3 bytes</option>
+<option value="1">2 bytes</option>
+<option value="0">1 byte</option>
+</select></label>
+
+<label>Local · min
+<input name="local" type="number" value="240" min="60" max="240" step="2" required/>
+<span>60–240, even</span></label>
+<label>Flood · h
+<input name="flood" type="number" value="47" min="3" max="168" required/>
+<span>3–168</span></label>
+<label>Flood filters
+<select id="policy" name="policy">
+<option value="local">Replace all · RDUMesh</option>
+<option value="keep">Keep existing rules</option>
+</select></label>
+</form>
+<div class="device"><div><p id="manualNote">A new setup includes all five regional definitions. Choosing a named default also enables flooding for that region.</p>
+<p id="warning">Keep unscoped text on Public, #hamradio and #rdumesh. Drop other unscoped floods. <a href="#filters">How filtering works ↓</a></p>
+</div><button type="reset" form="config">Reset defaults</button></div>
+</div>
+<div id="usbDiff"><div id="diff">
 <table><caption>Review proposed changes</caption>
 <thead><tr><th>CLI setting</th><th>Current</th><th>Proposed</th></tr></thead>
 <tbody id="comparison"></tbody></table>
 <p id="impact"></p>
-<div class="rulelist" id="rules"></div>
-<div class="rulelist" id="added"></div>
+<div class="columns"><div class="rulelist" id="rules"></div>
+<div class="rulelist" id="added"></div></div>
 </div>
-<details><summary>Regional definitions on this repeater</summary><pre id="tree"></pre></details>
+<details><summary>Current region tree</summary><pre id="tree"></pre></details>
 </div>
-<div id="editor" hidden>
-<div class="builder">
-<form id="config">
-<label>Default region
-<select name="region">
-<option value="*">* — Wildcard</option>
-{regions.slice().reverse().map(region=><option>{region}</option>)}
-</select></label>
-<p id="manualNote">A new setup includes all five regional definitions. Choosing a named default also enables flooding for that region.</p>
-<label>Advertisement path hash
-<select name="hash">
-<option value="2">3 bytes · Mode 2</option>
-<option value="1">2 bytes · Mode 1</option>
-<option value="0">1 byte · Mode 0</option>
-</select></label>
-<div class="fields">
-<label>Local (minutes)
-<input name="local" type="number" value="240" min="60" max="240" step="2" required/>
-<span>60–240, even numbers</span></label>
-<label>Flood (hours)
-<input name="flood" type="number" value="47" min="3" max="168" required/>
-<span>3–168 hours</span></label>
-</div>
-<label>Flood filters
-<select id="policy" name="policy">
-<option value="local">RDUMesh · proposed defaults</option>
-<option value="keep">Skip filter replacement</option>
-</select></label>
-<p id="warning">Keep unscoped text on Public, #hamradio and #rdumesh. Drop other unscoped floods. <a href="#filters">How filtering works ↓</a></p>
-<label id="consent"><input type="checkbox" id="confirm"/> I understand these commands delete all existing flood rules. I’ve reviewed my backup and firmware support.</label>
-<button type="reset">Reset to RDUMesh defaults</button>
-</form>
+<details id="cli"><summary>CLI commands in execution order</summary>
+<pre><code id="commands" data-base={base.join('\n')}></code></pre></details>
 <div class="output">
-<h3>Repeater CLI</h3>
-<pre><code id="commands" data-base={base.join('\n')}></code></pre>
-<div class="actions"><button id="copy" class="button">Copy commands</button><button id="download">Download .txt</button></div>
-<div id="writePanel" hidden>
-<p>USB writes take effect one command at a time. Keep a separate backup. An interruption can leave partial changes.</p>
-<button id="apply" class="button" disabled>Apply over USB</button>
+<label id="consent"><input type="checkbox" id="confirm" form="config"/> I have a recovery backup and understand this deletes all existing flood rules.</label>
+
+<div class="actions">
+<div id="writePanel" hidden><button id="apply" class="button" disabled>Review USB write</button></div>
+<button id="copy">Copy commands</button><button id="download">Download .txt</button>
 </div>
 <div role="status" id="feedback"></div>
-</div>
 </div>
 </div>
 <dialog id="verify" aria-labelledby="verifyTitle">
 <h3 id="verifyTitle">Overwrite these settings?</h3>
 <p id="device"></p>
 <div id="finalDiff"></div>
-<h4>Commands in execution order</h4>
-<pre id="reviewCommands"></pre>
+<details id="confirmCLI"><summary>Commands in execution order</summary><pre id="reviewCommands"></pre></details>
 <p id="replaceWarning"><strong>All existing flood rules will be deleted and replaced.</strong></p>
-<p>Select the same port again. The site will recheck the radio before writing. There is no automatic rollback.</p>
+<p>Select the same port again. The site will recheck the radio before writing. Commands save individually. An interruption may leave partial changes. The settings JSON is not a full backup.</p>
 <div class="actions"><button id="cancel" autofocus>Cancel</button><button class="button" id="write">Confirm and select port</button></div>
 </dialog>
 <noscript>Enable JavaScript to read or build a configuration.</noscript>
@@ -98,42 +93,57 @@ get flood.advert.interval</code></pre>
 </details></section>
 <style>
 [hidden]{display:none!important}
-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
-caption{text-align:left;font-size:1.3em;font-weight:700}
-th,td{padding:10px 5px;border-bottom:1px solid #ccd9d5;overflow-wrap:anywhere}
-:global(#comparison tr.changed){background:#e6f3ed}
-#naming{max-width:32em}
-#version{overflow-wrap:anywhere}
-@media(max-width:500px){table{font-size:14px}}
-
-.rulelist :global(pre){padding:12px;margin:5px 0;font-size:14px}
-.rulelist :global(pre.removed){background:#fbe9df;border-left:4px solid #a33720}
-.rulelist :global(pre.added){border-left:4px solid #126761}
-:global(.changed){background:#e6f3ed}
-:global(.cli-key){font-family:monospace;font-weight:700}
-dialog{max-width:min(94vw,900px);border:0;border-radius:15px;color:#10353b}
-dialog::backdrop{background:#10353baa}
-.builder{display:grid;grid-template-columns:1fr 1.12fr;gap:24px;margin:28px 0}
-.builder>*{min-width:0}
-label{display:block;font-weight:700;margin-bottom:16px}
-input,select{display:block;background:white;color:inherit;font:inherit;font-weight:500;border:1px solid #668484;border-radius:7px;width:100%;padding:10px;margin-top:5px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-input[type=checkbox]{display:inline;width:auto}
-#comparison{font-size:15px}
-span,form p{font-size:14px;font-weight:400}
-.output{background:#10353b;color:white;padding:22px;border-radius:14px;align-self:start}
-.output h3{color:white;margin-top:0}
-.output pre{color:#ddf7ec;background:none;padding:0;font-size:16px;line-height:1.8}
-button{cursor:pointer;font:inherit;font-weight:700;background:none;border:none;color:inherit;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
-.button{padding:12px 16px;background:#ffba8b;color:#10353b;text-decoration:none}
-.button:hover{background:#ffdcc2;color:#10353b}
+#setup{margin-top:18px;padding-top:18px;font-size:16px}
+#setup p{margin:8px 0;font-size:15px}
+#setup p:empty{display:none}
+.device,.actions{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.device{justify-content:space-between;gap:4px 12px}
+#version,#device{overflow-wrap:anywhere}
+#version{font-size:14px}
+.panel,.output{background:#ebf3ee;border-radius:12px;padding:15px 18px;margin:12px 0}
+#config{display:grid;grid-template-columns:1fr 1fr .78fr .78fr 1.4fr;gap:12px}
+label,button{font:700 15px/1.4 'DM Sans Variable',sans-serif}
+label{display:block;min-width:0}
+input,select{display:block;background:#fff;color:inherit;font:inherit;font-weight:500;border:1px solid #668484;border-radius:6px;width:100%;padding:8px;margin-top:4px;min-height:42px}
+input[type=checkbox]{display:inline;width:18px;min-height:0;height:18px;vertical-align:middle;margin:0 6px 0 0}
+label span{font-size:13px;font-weight:400}
+#naming{max-width:34em}
+button{cursor:pointer;color:inherit;background:none;border:none;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+button.button{padding:11px 17px;color:white;background:#b63b25;text-decoration:none}
+button.button:hover{background:#93311e}
+button:disabled{opacity:.6;cursor:default}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:15px}
+caption{text-align:left;font-size:1.2rem;font-weight:750;margin:6px 0}
+th,:global(#setup td){padding:5px 9px;border-bottom:1px solid #ccd9d5;overflow-wrap:anywhere}
+:global(#setup tr.changed td:last-child){background:#e1f1e9;font-weight:700}
+:global(#setup .cli-key){font:600 14px monospace}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rulelist{min-width:0}
+.rulelist:empty{display:none}
+.rulelist :global(h4){margin:5px 0}
+.rulelist :global(pre){padding:6px 9px;margin:3px 0;font-size:14px;line-height:1.35}
+.rulelist :global(pre.removed){background:#fbe9df;border-left:3px solid #a33720}
+.rulelist :global(pre.added){border-left:3px solid #126761}
+.output{background:#10353b;color:white}
+.output button.button{background:#ffba8b;color:#10353b}
 .output button:focus-visible{outline-color:white}
-button:disabled{opacity:.55;cursor:default}
-#feedback{font-size:15px;margin-top:12px}
-@media(max-width:740px){.builder{grid-template-columns:1fr}}
+#consent{margin-bottom:10px}
+#feedback:not(:empty){margin-top:8px}
+details{padding:10px 0}
+summary{font-size:16px}
+dialog{max-width:min(94vw,980px);border:0;border-radius:15px;color:#10353b;padding:22px}
+dialog::backdrop{background:#10353baa}
+@media(max-width:1000px){#config{grid-template-columns:repeat(2,minmax(0,1fr))}#config label:last-child{grid-column:1/-1}}
+@media(max-width:740px){
+.columns{grid-template-columns:1fr;gap:4px}
+table,:global(#setup .cli-key){font-size:13px}
+th,:global(#setup td){padding:6px 3px}
+.panel,.output,dialog{padding:12px}
+input,select{font-size:16px;padding:5px}
+}
 </style>
 <script>
-import {available,readCascade,applyCascade,plan,policy,type Selection} from './cascade'
+import {available,readCascade,applyCascade,plan,additions,policy,type Selection} from './cascade'
 
 const form=document.querySelector<HTMLFormElement>('#config')!
 const code=document.querySelector<HTMLElement>('#commands')!
@@ -157,6 +167,7 @@ if(!available()){
 function clear(){
  current=selection=undefined
  outcome.textContent=""
+ el('intro').hidden=false
  el('editor').hidden=el('review').hidden=true
  node.disabled=true
  form.reset()
@@ -165,9 +176,11 @@ function clear(){
 }
 manual.onclick=()=>{
  clear()
+ el('intro').hidden=el('usbDiff').hidden=true
+ ;(el('cli') as HTMLDetailsElement).open=true
  el('manualNote').hidden=false
  el('editor').hidden=false
- progress.textContent='Manual template for a new repeater. Read a connected radio to enable USB writes.'
+ progress.textContent='Manual setup · No USB writes'
  update()
 }
 read.onclick=async()=>{
@@ -178,12 +191,14 @@ read.onclick=async()=>{
   current=await readCascade(message=>progress.textContent=message)
   const unnamed=!current.name||/^repeater$/i.test(current.name)
   node.disabled=el('naming').hidden=!unnamed
-  el('version').textContent='Firmware reported by radio: '+current.version+' · Public key ending '+current.key.slice(-12)
+  el('version').textContent=''+current.version+' · Public key ending '+current.key.slice(-12)
 
   el('tree').textContent=Object.entries(current.tree).map(([key,value])=>key+': '+value).join('\n')
   el('review').hidden=el('editor').hidden=false
-  el('manualNote').hidden=true
-  progress.textContent='Snapshot complete. USB disconnected. Read again after making changes.'
+  el('intro').hidden=el('manualNote').hidden=true
+  el('usbDiff').hidden=false
+  ;(el('cli') as HTMLDetailsElement).open=false
+  progress.textContent='Read complete · USB released'
   update()
   if(unnamed)node.focus()
  }catch(error){
@@ -222,15 +237,16 @@ function update(){
  }else lines.push(code.dataset.base!)
  const region=String(data.get('region'))
  if(current){
-  const missing=Object.entries(current.tree).filter(([,v])=>v==='Missing').map(([k])=>k)
-  if(missing.length)row('Missing regions',missing.join(', '),region!==current.region&&missing.includes(region)?'Add '+region:'No additions')
+  for(const {name,parent} of additions(current)){
+   row('region put '+name,'Missing','Add under '+parent+' · flood allowed')
+  }
   row('region default',current.region,region)
   const wildcard=current.wildcard||'denyf'
   const before=wildcard==='F'?'allowf':'denyf '+(current.wildcard||'')
   row('region *',before,replace?'denyf except-text':region==='*'&&current.region!=='*'?'allowf':before)
   const count=current.complete&&current.filters.startsWith('>')?current.rules.length+' rules':'Unknown'
   row('flood.rule',count,replace?'Delete all, add 4':count)
-  el('impact').textContent=replace?'The entire table is cleared first, including hop limits, rate limits and bridge restrictions. Even matching rules are removed before new ones are added.':'All existing flood rules stay in place.'
+  el('impact').textContent=replace?'Replacement clears all rules, including any OTA, hop, rate and bridge protections.':'All existing flood rules stay in place.'
   const list=el('rules'), added=el('added')
   list.replaceChildren()
   added.replaceChildren()
@@ -280,10 +296,10 @@ function update(){
   lines.push(...plan(current,selection))
  }
  apply.disabled=copy.disabled=download.disabled=!valid||!lines.length||(replace&&!consent.checked)||Boolean(reopen)
- feedback.textContent=blocked?'This firmware did not return a rule table. Skip filter replacement to continue.':reopen?'Changing the default to * would reopen wildcard forwarding. Keep the existing region or review the proposed filter policy.':!goodName?'Enter a valid repeater name.':!valid?'Check the interval ranges before exporting.':!lines.length?'No changes needed.':''
+ feedback.textContent=blocked?'This firmware did not return a rule table. Keep existing rules to continue.':reopen?'Changing the default to * would reopen wildcard forwarding. Keep the existing region or review the proposed filter policy.':!goodName?'Enter a valid repeater name.':!valid?'Check the interval ranges before exporting.':!lines.length?'No changes needed.':''
  if(replace&&current&&!current.complete){
   apply.disabled=true
-  feedback.textContent='Could not read the full table. Skip filter replacement to write other settings.'
+  feedback.textContent='Could not read the full table. Keep existing rules to write other settings.'
  }
  code.textContent=valid&&!reopen?lines.join('\n'):''
 }
@@ -297,6 +313,7 @@ apply.onclick=()=>{
  diff.removeAttribute('id')
  diff.querySelectorAll('[id]').forEach(element=>element.removeAttribute('id'))
  el('finalDiff').replaceChildren(diff)
+ ;(el('confirmCLI') as HTMLDetailsElement).open=false
  dialog.showModal()
  dialog.scrollTop=0
 }
@@ -320,6 +337,7 @@ el('write').onclick=async()=>{
   outcome.focus()
  }
 }
+consent.addEventListener('input',update)
 node.addEventListener('input',()=>{consent.checked=false;update()})
 form.addEventListener('submit',e=>e.preventDefault())
 form.addEventListener('input',event=>{if(event.target!==consent)consent.checked=false;update()})

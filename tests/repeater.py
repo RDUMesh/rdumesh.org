@@ -8,6 +8,7 @@ window.commands=[]
 window.radioName=''
 window.identity='a'
 window.local='120'
+window.regions={us:'us F','us-southeast':'us-southeast F','us-nc':'us-nc F',rdu:'rdu F'}
 window.rules=['1 type=grp_txt hops=all channel=public in=none stop']
 Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  let queue
@@ -20,6 +21,11 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
   'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is *',
   'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
   'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
+ for(const [key,val] of Object.entries(regions))replies['region get '+key]=val
+ if(query==='region put us-east us'){
+  regions['us-east']='us-east (us) F'
+  replies[query]='OK - (flood allowed)'
+ }
  if(window.longTable&&query==='get flood.rule')replies[query]='> 1=grp_txt~stop ...'
  if(query.startsWith('get flood.rule.')){
   const rule=rules[Number(query.split('.').pop())-1]
@@ -59,7 +65,7 @@ with sync_playwright() as p:
     assert 'advert.interval' in t.inner_text('#comparison')
     t.fill('#node','Oak Hill')
     text=t.text_content('#commands')
-    assert text.startswith('set name Oak Hill\nset advert.interval 240')
+    assert text.startswith('set name Oak Hill\nregion put us-east us\nregion save\nset advert.interval 240')
     assert text.count('in=none drop')==1
     assert text.index('channel=public')<text.index('channel=#hamradio')<text.index('channel=#rdumesh')<text.index('region denyf')<text.index('in=none drop')
     assert t.is_disabled('#copy')
@@ -71,7 +77,7 @@ with sync_playwright() as p:
         t.set_viewport_size({'width':w,'height':850})
         assert t.evaluate('document.body.scrollWidth')==w,w
     t.select_option('#policy','keep')
-    assert t.text_content('#commands')=='set name Oak Hill\nset advert.interval 240'
+    assert t.text_content('#commands')=='set name Oak Hill\nregion put us-east us\nregion save\nset advert.interval 240'
     t.evaluate("window.radioName='Eastern'")
     t.click('#read')
     t.wait_for_selector('#comparison tr')
@@ -103,7 +109,7 @@ with sync_playwright() as p:
         else:
             t.select_option('#policy','keep')
         t.click('#apply')
-        assert t.inner_text('#reviewCommands') == t.inner_text('#commands')
+        assert t.text_content('#reviewCommands') == t.text_content('#commands')
         assert t.inner_text('#finalDiff')==t.inner_text('#diff')
     def apply():
         t.click('#write')
@@ -121,6 +127,8 @@ with sync_playwright() as p:
     assert 'Readback mismatch' in apply()
     t.evaluate('window.mismatch=false')
     review(True)
+    assert 'region put' not in t.text_content('#commands')
+    assert t.evaluate("commands.filter(q=>q.startsWith('region put '))")==['region put us-east us']
     t.evaluate("window.rejectCommand='set advert.interval 240'")
     assert 'Partial changes possible' in apply()
     assert 'del flood.rule all' not in t.evaluate('commands')

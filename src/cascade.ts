@@ -79,7 +79,9 @@ async function snapshot(query:Query){
   const tree:Record<string,string>={}
   for(const key of regionNames){
    const line=await query('region get '+key,/^(.+)$/)
-   tree[key]=/^Err - unknown region$/i.test(line)?'Missing':line
+   if(/^Err - unknown region$/i.test(line))tree[key]='Missing'
+   else if(line.split(' ')[0].toLowerCase()===key)tree[key]=line
+   else throw Error('Could not confirm exact region '+key+'. Check the region tree manually.')
   }
   const filters=await query('get flood.rule',/^(.+)$/)
   const rules:string[]=[]
@@ -114,6 +116,10 @@ export function readCascade(report:Report){return session(report,snapshot)}
 export type Selection={
  name:string; region:string; hash:string; local:string; flood:string; replace:boolean
 }
+export function additions(before:Snapshot){
+ return regionNames.flatMap((name,i)=>before.tree[name]==='Missing'
+  ? [{name,parent:regionNames[i-1]??'*'}]:[])
+}
 export function plan(before:Snapshot, target:Selection){
  const {name,region,hash,local,flood,replace}=target
  if(!['*',...regionNames].includes(region)||!/^\d+$/.test(local)||Number(local)%2||
@@ -124,7 +130,10 @@ export function plan(before:Snapshot, target:Selection){
   if(!/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(name))throw Error('Invalid name.')
   lines.push('set name '+name)
  }
- if(region!==before.region)lines.push('region default '+region,'region save')
+ const missing=additions(before)
+ for(const {name,parent} of missing)lines.push('region put '+name+' '+parent)
+ if(region!==before.region)lines.push('region default '+region)
+ if(missing.length||region!==before.region)lines.push('region save')
  if(hash!==before.hash)lines.push('set path.hash.mode '+hash)
  if(local!==before.local)lines.push('set advert.interval '+local)
  if(flood!==before.flood)lines.push('set flood.advert.interval '+flood)
@@ -160,9 +169,17 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
    for(const line of commands){
     if(line==='region get *'||line==='get flood.rule')continue // included in snapshot below
     last=line
-    if(line.startsWith('region default ')){
+    if(line.startsWith('region put ')){
+     await query(line,/^OK - \(flood allowed\)$/)
+    }else if(line.startsWith('region default ')){
      const scope=await query(line,/^default scope is now (\S+)$/)
      if(scope!==target.region)throw Error('Unexpected region.')
+    }else if(line==='region save'){
+     await query(line,/^OK$/)
+     for(const {name,parent} of additions(before)){
+      const expected=name+(parent==='*'?'':' ('+parent+')')+' F'
+      if(await query('region get '+name,/^(.+)$/)!==expected)throw Error('Check new region '+name+'.')
+     }
     }else if(line.startsWith('set flood.rule')||line==='del flood.rule all'){
      await query(line,/^OK(?: - .+)?$/)
     }else await query(line,/^OK$/)
