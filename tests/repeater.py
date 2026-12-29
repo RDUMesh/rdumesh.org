@@ -18,7 +18,7 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  const query=new TextDecoder().decode(bytes).trim()
  commands.push(query)
  const replies={'ver':'Cascade 1.18 (Build: test)','get role':'> repeater',
-  'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is *',
+  'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is '+(window.defaultRegion||'*'),
   'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
   'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
  for(const [key,val] of Object.entries(regions))replies['region get '+key]=val
@@ -37,10 +37,11 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
   if(!window.mismatch)window.local='240'
   replies[query]='OK'
  }
+ if(query==='region default *'){window.defaultRegion='<null>';replies[query]='default scope is now *'}
  if(query==='del flood.rule all'){window.rules=[]; replies[query]='OK - all flood filters removed'}
  if(query.startsWith('set flood.rule')){
   const rule=(rules.length+1)+' '+query.slice(query.indexOf('type=')).replace('in=none drop','channel=* in=none drop')
-  rules.push(rule)
+  rules.push(rule.replace(' hops=', ' mode=radio hops=').replace(' in=none stop',' prefix=* in=none  priority=0 stop').replace(' in=none drop',' prefix=* in=none drop priority=0'))
   replies[query]='OK - '+rule
  }
  if(['region save','region denyf * except-text'].includes(query))replies[query]='OK'
@@ -135,11 +136,21 @@ with sync_playwright() as p:
     t.evaluate("window.rejectCommand='';window.local='120'")
     review()
     assert 'Filter rules preserved' in apply()
+    t.evaluate("window.defaultRegion='rdu'")
     review(True)
     result=apply()
     assert 'Checked the wildcard and four flood rules' in result,result
     print('Cancel, changed device, readback mismatch, partial write, keep and replacement passed')
 
+    assert t.evaluate("window.defaultRegion")== '<null>'
+    t.click('#read')
+    t.wait_for_selector('#comparison tr')
+    assert t.text_content('#commands')==''
+    assert t.is_disabled('#apply')
+    assert t.inner_text('#feedback')=='No changes needed.'
+    t.fill('[name=local]','180')
+    assert t.text_content('#commands')=='set advert.interval 180'
+    print('Wildcard <null> readback, exact rule match and repeat review passed')
     t.evaluate('window.longTable=true')
     t.click('#read')
     t.wait_for_selector('#comparison tr')

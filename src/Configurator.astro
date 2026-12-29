@@ -143,7 +143,7 @@ input,select{font-size:16px;padding:5px}
 }
 </style>
 <script>
-import {available,readCascade,applyCascade,plan,additions,policy,type Selection} from './cascade'
+import {available,readCascade,applyCascade,plan,additions,matchesPolicy,policy,type Selection} from './cascade'
 
 const form=document.querySelector<HTMLFormElement>('#config')!
 const code=document.querySelector<HTMLElement>('#commands')!
@@ -212,7 +212,10 @@ function update(){
  const name=node.value.trim()
  const needName=!node.disabled
  const goodName=!needName||!/^repeater$/i.test(name)&&/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(name)
- const replace=data.get('policy')==='local'
+ const matched=current&&matchesPolicy(current)
+ const replace=data.get('policy')==='local'&&!matched
+ const option=el('policy').querySelector('option')!
+ option.textContent=matched?'RDUMesh · matched':'Replace all · RDUMesh'
  const unsupported=current&&!/^>\s*(?:off$|\d+=)/i.test(current.filters)
  const blocked=replace&&unsupported
  el('consent').hidden=el('warning').hidden=!replace
@@ -241,6 +244,7 @@ function update(){
    row('region put '+name,'Missing','Add under '+parent+' · flood allowed')
   }
   row('region default',current.region,region)
+  if(current.reportedRegion==='<null>')el('version').textContent=current.version+' · Public key ending '+current.key.slice(-12)+' · * reads back as <null> on Cascade.'
   const wildcard=current.wildcard||'denyf'
   const before=wildcard==='F'?'allowf':'denyf '+(current.wildcard||'')
   row('region *',before,replace?'denyf except-text':region==='*'&&current.region!=='*'?'allowf':before)

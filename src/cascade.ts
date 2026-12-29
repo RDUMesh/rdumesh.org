@@ -71,7 +71,10 @@ async function snapshot(query:Query){
   await query('get role',/^>\s*(repeater)$/i)
   const key=await query('get public.key',/^>\s*([0-9a-f]{64})$/i)
   const name=await query('get name',/^>\s*(.*)$/)
-  const region=await query('region default',/^default scope is (\S+)$/)
+  const reportedRegion=await query('region default',/^default scope is (\S+)$/)
+  // Cascade uses ID 0 for both the wildcard and an unset default.
+  // Wildcard forwarding is independent and must still be checked below.
+  const region=reportedRegion==='<null>'?'*':reportedRegion
   const hash=await query('get path.hash.mode',/^>\s*([012])$/)
   const local=await query('get advert.interval',/^>\s*(\d+)$/)
   const flood=await query('get flood.advert.interval',/^>\s*(\d+)$/)
@@ -107,7 +110,7 @@ async function snapshot(query:Query){
     rules.push(line)
    }
   }
-  return {key,rules,filters,complete,version,name,region,hash,local,flood,wildcard,tree}
+  return {key,rules,filters,complete,version,name,reportedRegion,region,hash,local,flood,wildcard,tree}
 }
 
 export type Snapshot=Awaited<ReturnType<typeof snapshot>>
@@ -139,6 +142,16 @@ export function plan(before:Snapshot, target:Selection){
  if(flood!==before.flood)lines.push('set flood.advert.interval '+flood)
  if(replace)lines.push(...policy,'region get *','get flood.rule')
  return lines
+}
+
+export function matchesPolicy(snapshot:Snapshot){
+ if(!snapshot.complete||snapshot.wildcard!=='except-text'||snapshot.rules.length!==4)return false
+ return ['public','#hamradio','#rdumesh','*'].every((channel,i)=>{
+  const type=i===3?'any':'grp_txt'
+  const action=i===3?'drop priority=0':'priority=0 stop'
+  const expected=`> ${i+1} type=${type} mode=radio hops=all channel=${channel} prefix=* in=none ${action}`
+  return snapshot.rules[i].replace(/\s+/g,' ').trim()===expected
+ })
 }
 
 function verifyRules(after:Snapshot){
@@ -184,15 +197,17 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
      await query(line,/^OK(?: - .+)?$/)
     }else await query(line,/^OK$/)
    }
+   last='' // All writes acknowledged. Report verification errors separately.
    const after=await snapshot(query)
    for(const key of ['name','region','hash','local','flood'] as const)
-    if(after[key]!==target[key])throw Error('Readback mismatch for '+key+'.')
+    if(after[key]!==target[key])throw Error('Readback mismatch for '+key+': expected '+target[key]+', received '+after[key]+'.')
    if(after.key!==before.key)throw Error('Identity changed.')
    if(target.replace)verifyRules(after)
    else if(after.filters!==before.filters||JSON.stringify(after.rules)!==JSON.stringify(before.rules)||
     after.wildcard!==before.wildcard)throw Error('Check the forwarding policy manually.')
    return after
   }catch(error){
+   if(!last)throw Error('Writes acknowledged, verification incomplete. '+String(error)+' Read again before retrying.')
    throw Error('Partial changes possible. Last command: '+last+'. '+String(error)+' Read again before retrying.')
   }
  })
