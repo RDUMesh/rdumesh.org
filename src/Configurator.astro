@@ -21,11 +21,14 @@ const base=['region def '+regions.join(' ')]
 <input form="config" name="node" id="node" maxlength="24" autocomplete="off" placeholder="Example: Oak Hill" disabled required/>
 <span>Use 1–24 letters, digits, spaces, periods, underscores or hyphens. Avoid private addresses.</span>
 </label>
+<div id="diff">
 <table><caption>Review proposed changes</caption>
-<thead><tr><th>Setting</th><th>Current</th><th>Proposed</th></tr></thead>
+<thead><tr><th>CLI setting</th><th>Current</th><th>Proposed</th></tr></thead>
 <tbody id="comparison"></tbody></table>
-<p>Check the current rules below before replacing them. USB replacement is unavailable if the summary is truncated. The proposed policy replaces the whole table. Existing regional definitions are left in place. Changing a default region enables forwarding for it.</p>
-<details><summary>Current flood rules</summary><pre id="rules"></pre></details>
+<p id="impact"></p>
+<div class="rulelist" id="rules"></div>
+<div class="rulelist" id="added"></div>
+</div>
 <details><summary>Regional definitions on this repeater</summary><pre id="tree"></pre></details>
 </div>
 <div id="editor" hidden>
@@ -75,6 +78,8 @@ const base=['region def '+regions.join(' ')]
 <dialog id="verify" aria-labelledby="verifyTitle">
 <h3 id="verifyTitle">Overwrite these settings?</h3>
 <p id="device"></p>
+<div id="finalDiff"></div>
+<h4>Commands in execution order</h4>
 <pre id="reviewCommands"></pre>
 <p id="replaceWarning"><strong>All existing flood rules will be deleted and replaced.</strong></p>
 <p>Select the same port again. The site will recheck the radio before writing. There is no automatic rollback.</p>
@@ -101,7 +106,12 @@ th,td{padding:10px 5px;border-bottom:1px solid #ccd9d5;overflow-wrap:anywhere}
 #version{overflow-wrap:anywhere}
 @media(max-width:500px){table{font-size:14px}}
 
-dialog{max-width:min(92vw,620px);border:0;border-radius:15px;color:#10353b}
+.rulelist :global(pre){padding:12px;margin:5px 0;font-size:14px}
+.rulelist :global(pre.removed){background:#fbe9df;border-left:4px solid #a33720}
+.rulelist :global(pre.added){border-left:4px solid #126761}
+:global(.changed){background:#e6f3ed}
+:global(.cli-key){font-family:monospace;font-weight:700}
+dialog{max-width:min(94vw,900px);border:0;border-radius:15px;color:#10353b}
 dialog::backdrop{background:#10353baa}
 .builder{display:grid;grid-template-columns:1fr 1.12fr;gap:24px;margin:28px 0}
 .builder>*{min-width:0}
@@ -151,7 +161,7 @@ function clear(){
  node.disabled=true
  form.reset()
  el('comparison').replaceChildren()
- el('rules').textContent=el('tree').textContent=el('version').textContent=''
+ el('added').textContent=el('rules').textContent=el('finalDiff').textContent=el('tree').textContent=el('version').textContent=''
 }
 manual.onclick=()=>{
  clear()
@@ -169,7 +179,7 @@ read.onclick=async()=>{
   const unnamed=!current.name||/^repeater$/i.test(current.name)
   node.disabled=el('naming').hidden=!unnamed
   el('version').textContent='Firmware reported by radio: '+current.version+' · Public key ending '+current.key.slice(-12)
-  el('rules').textContent=[current.filters,...current.rules].join('\n')
+
   el('tree').textContent=Object.entries(current.tree).map(([key,value])=>key+': '+value).join('\n')
   el('review').hidden=el('editor').hidden=false
   el('manualNote').hidden=true
@@ -197,8 +207,9 @@ function update(){
  function row(label:string,before:string,after:string){
   const tr=document.createElement('tr')
   if(before!==after)tr.className='changed'
-  for(const text of [label,before,before===after?'Keep':after]){
+  for(const text of [label,before,before===after?after+' (unchanged)':after]){
    const td=document.createElement('td')
+   if(!tr.children.length)td.className='cli-key'
    td.textContent=text
    tr.append(td)
   }
@@ -206,16 +217,47 @@ function update(){
  }
  const lines:string[]=[]
  if(current){
-  row('Public name',current.name||'Unnamed',needName?(goodName?name:'Name required'):current.name)
+  row('name',current.name||'Unnamed',needName?(goodName?name:'Name required'):current.name)
 
  }else lines.push(code.dataset.base!)
  const region=String(data.get('region'))
  if(current){
-  row('Default scope',current.region,region)
-  const wildcard=current.wildcard||'Denied'
-  const before=wildcard==='F'?'Allowed':wildcard
-  row('Unscoped floods',before,replace?'except-text':region==='*'&&current.region!=='*'?'Allowed':before)
-  row('Flood rules',current.filters.replace(/^>\s*/,''),replace?'Replace with RDUMesh defaults':current.filters.replace(/^>\s*/,''))
+  const missing=Object.entries(current.tree).filter(([,v])=>v==='Missing').map(([k])=>k)
+  if(missing.length)row('Missing regions',missing.join(', '),region!==current.region&&missing.includes(region)?'Add '+region:'No additions')
+  row('region default',current.region,region)
+  const wildcard=current.wildcard||'denyf'
+  const before=wildcard==='F'?'allowf':'denyf '+(current.wildcard||'')
+  row('region *',before,replace?'denyf except-text':region==='*'&&current.region!=='*'?'allowf':before)
+  const count=current.complete&&current.filters.startsWith('>')?current.rules.length+' rules':'Unknown'
+  row('flood.rule',count,replace?'Delete all, add 4':count)
+  el('impact').textContent=replace?'The entire table is cleared first, including hop limits, rate limits and bridge restrictions. Even matching rules are removed before new ones are added.':'All existing flood rules stay in place.'
+  const list=el('rules'), added=el('added')
+  list.replaceChildren()
+  added.replaceChildren()
+  function group(parent:HTMLElement,title:string,items:string[],style:string){
+   const heading=document.createElement('h4')
+   heading.textContent=title
+   parent.append(heading)
+   for(const line of items){
+    const block=document.createElement('pre')
+    block.className=style
+    block.textContent=line
+    parent.append(block)
+   }
+  }
+  const old=current.rules.map(line=>{
+   const detail=line.replace(/^>\s*/,'')
+   const slot=detail.match(/^(?:set fr\.)?(\d+) /)?.[1]
+   const raw=detail.replace(/^\d+ /,'')
+   return 'Slot '+slot+' · '+raw
+  })
+  if(count==='Unknown')old.push('Incomplete readback. Full replacement unavailable.')
+  group(list,replace?'Remove · del flood.rule all':'Keep · current rules',old.length?old:['No active rules'],replace?'removed':'')
+  if(replace){
+   const next=policy.filter(line=>line.startsWith('set flood.rule')).map((line,i)=>
+    'Slot '+(i+1)+' · '+line.replace(/^set flood\.rule(?:\.1)? /,''))
+   group(added,'Add · in execution order',next,'added')
+  }
  }
  if(!current)lines.push('region default '+region,'region save')
  for(const [key,label,command,unit] of [
@@ -224,8 +266,8 @@ function update(){
   ['flood','Flood advert','flood.advert.interval',' h']
  ] as const){
   const value=String(Number(data.get(key)))
-  const show=(v:string)=>key==='hash'?(Number(v)+1)+unit:v==='0'?'Off':v+unit
-  if(current)row(label,show(current[key]),data.get(key)?show(value):'Required')
+  const show=(v:string)=>key==='hash'?v+' ('+(Number(v)+1)+unit+')':v==='0'?'0 (off)':v+unit
+  if(current)row(command,show(current[key]),data.get(key)?show(value):'Required')
   if(!current)lines.push('set '+command+' '+value)
  }
  if(!current&&replace)lines.push(...policy,'region get *','get flood.rule')
@@ -239,9 +281,9 @@ function update(){
  }
  apply.disabled=copy.disabled=download.disabled=!valid||!lines.length||(replace&&!consent.checked)||Boolean(reopen)
  feedback.textContent=blocked?'This firmware did not return a rule table. Skip filter replacement to continue.':reopen?'Changing the default to * would reopen wildcard forwarding. Keep the existing region or review the proposed filter policy.':!goodName?'Enter a valid repeater name.':!valid?'Check the interval ranges before exporting.':!lines.length?'No changes needed.':''
- if(replace&&current?.filters.includes('...')){
+ if(replace&&current&&!current.complete){
   apply.disabled=true
-  feedback.textContent='Rule summary truncated. Skip filter replacement to write other settings.'
+  feedback.textContent='Could not read the full table. Skip filter replacement to write other settings.'
  }
  code.textContent=valid&&!reopen?lines.join('\n'):''
 }
@@ -251,7 +293,12 @@ apply.onclick=()=>{
  el('device').textContent=(current.name||'Unnamed repeater')+' · Public key ending '+current.key.slice(-12)
  el('reviewCommands').textContent=plan(current,selection).join('\n')
  el('replaceWarning').hidden=!selection.replace
+ const diff=el('diff').cloneNode(true) as HTMLElement
+ diff.removeAttribute('id')
+ diff.querySelectorAll('[id]').forEach(element=>element.removeAttribute('id'))
+ el('finalDiff').replaceChildren(diff)
  dialog.showModal()
+ dialog.scrollTop=0
 }
 el('cancel').onclick=()=>dialog.close()
 el('write').onclick=async()=>{

@@ -20,10 +20,13 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
   'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is *',
   'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
   'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
+ if(window.longTable&&query==='get flood.rule')replies[query]='> 1=grp_txt~stop ...'
  if(query.startsWith('get flood.rule.')){
   const rule=rules[Number(query.split('.').pop())-1]
   replies[query]=rule?'> '+rule:'Err - empty filter slot'
  }
+ if(window.longTable&&query==='get flood.rule.255')replies[query]='Err - filter slot must be 1-63'
+ if(window.longTable&&query==='get flood.rule.63')replies[query]='set fr.63 0 24'
  if(query==='set advert.interval 240'){
   if(!window.mismatch)window.local='240'
   replies[query]='OK'
@@ -52,12 +55,16 @@ with sync_playwright() as p:
     t.click('#read')
     t.wait_for_selector('#node')
     assert t.is_disabled('#copy')
+    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==4
+    assert 'advert.interval' in t.inner_text('#comparison')
     t.fill('#node','Oak Hill')
     text=t.text_content('#commands')
     assert text.startswith('set name Oak Hill\nset advert.interval 240')
     assert text.count('in=none drop')==1
     assert text.index('channel=public')<text.index('channel=#hamradio')<text.index('channel=#rdumesh')<text.index('region denyf')<text.index('in=none drop')
     assert t.is_disabled('#copy')
+    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==4
+    assert 'advert.interval' in t.inner_text('#comparison')
     t.check('#confirm')
     assert t.is_enabled('#copy')
     for w in [320,390,768,1440]:
@@ -97,6 +104,7 @@ with sync_playwright() as p:
             t.select_option('#policy','keep')
         t.click('#apply')
         assert t.inner_text('#reviewCommands') == t.inner_text('#commands')
+        assert t.inner_text('#finalDiff')==t.inner_text('#diff')
     def apply():
         t.click('#write')
         t.wait_for_selector('#outcome:not(:empty)')
@@ -123,3 +131,10 @@ with sync_playwright() as p:
     result=apply()
     assert 'Checked the wildcard and four flood rules' in result,result
     print('Cancel, changed device, readback mismatch, partial write, keep and replacement passed')
+
+    t.evaluate('window.longTable=true')
+    t.click('#read')
+    t.wait_for_selector('#comparison tr')
+    assert 'set fr.63' in t.text_content('#rules')
+    assert '5 rules' in t.inner_text('#comparison')
+    print('Truncated summary with compact rule in slot 63 passed')

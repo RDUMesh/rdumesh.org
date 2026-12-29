@@ -62,6 +62,10 @@ export const policy = ['del flood.rule all',
  'region save',
  'set flood.rule type=any hops=all in=none drop']
 
+function isSlot(line:string,slot:number){
+ return line.startsWith('> '+slot+' ')||line.startsWith('set fr.'+slot+' ')
+}
+
 async function snapshot(query:Query){
   const version=await query('ver',/^(.+\d+\.\d+.*)$/)
   await query('get role',/^>\s*(repeater)$/i)
@@ -79,10 +83,29 @@ async function snapshot(query:Query){
   }
   const filters=await query('get flood.rule',/^(.+)$/)
   const rules:string[]=[]
-  for(const match of filters.matchAll(/(?:^|\s)(\d{1,3})=/g)){
-   rules.push(await query('get flood.rule.'+match[1],/^>\s*(.+)$/))
+  let complete=!filters.includes('...')
+  if(!complete){
+   // The summary is capped at 160 bytes. Query the board's capacity, then
+   // include empty slots in the scan because operators can leave gaps.
+   const range=await query('get flood.rule.255',/^(.+)$/)
+   const limit=Number(/^Err - filter slot(?: must be|:) 1-(\d+)$/.exec(range)?.[1])
+   if(limit>=1&&limit<=254){
+    for(let slot=1;slot<=limit;slot++){
+     const line=await query('get flood.rule.'+slot,/^(.+)$/)
+     if(line==='Err - empty filter slot')continue
+     if(!isSlot(line,slot))throw Error('Could not read filter slot '+slot+'.')
+     rules.push(line)
+    }
+    complete=true
+   }
+  }else{
+   for(const match of filters.matchAll(/(?:^|\s)(\d{1,3})=/g)){
+    const line=await query('get flood.rule.'+match[1],/^(.+)$/)
+    if(!isSlot(line,Number(match[1])))throw Error('Unexpected rule detail.')
+    rules.push(line)
+   }
   }
-  return {key,rules,filters,version,name,region,hash,local,flood,wildcard,tree}
+  return {key,rules,filters,complete,version,name,region,hash,local,flood,wildcard,tree}
 }
 
 export type Snapshot=Awaited<ReturnType<typeof snapshot>>
@@ -114,7 +137,7 @@ function verifyRules(after:Snapshot){
   throw Error('Wildcard or rule count mismatch.')
  const channels=['public','#hamradio','#rdumesh','*']
  after.rules.forEach((line,i)=>{
-  const words=line.toLowerCase().split(/\s+/)
+  const words=line.replace(/^> /,'').toLowerCase().split(/\s+/)
   const required=[String(i+1),'type='+(i===3?'any':'grp_txt'),'channel='+channels[i],
    'in=none','hops=all',i===3?'drop':'stop']
   if(!required.every(word=>words.includes(word)))throw Error('Check flood rule '+(i+1)+' manually.')
@@ -128,9 +151,9 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
   if(JSON.stringify(fresh)!==JSON.stringify(before))
    throw Error('Device or settings changed since review. Read again.')
   if(target.replace){
-   if(!/^>\s*(off$|\d+=)/i.test(before.filters)||before.filters.includes('...'))
+   if(!/^>\s*(off$|\d+=)/i.test(before.filters)||!before.complete)
     throw Error('Incomplete rule summary. Review filters manually.')
-   await query('get flood.rule.4',/^(?:>\s*4\s+.+|Err - empty filter slot)$/i)
+   await query('get flood.rule.4',/^(?:>\s*4\s+.+|set fr\.4 .+|Err - empty filter slot)$/i)
   }
   let last=''
   try{
