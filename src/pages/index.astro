@@ -60,14 +60,17 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="configure">
 <small>04 · RDUMesh</small>
 <h3>Configure with local settings</h3>
-<p>Open <strong>Settings → Radio Settings</strong> and note your current values.</p>
-<p>Our <a href="#settings">radio settings and region guidance ↓</a> are under review. Confirm the current preset and region scope with <External href={discord}>local operators ↗</External> before making changes.</p>
-<p>Save any changes, then reopen settings to check that they stuck.</p>
+<p>Check your <a href="#settings">radio preset</a>, then open <strong>Settings → Experimental Settings</strong> in MeshCore.</p>
+<ol>
+<li>Open <strong>Default Region Scope</strong>. Tap + for each name: <code>rdu</code>, <code>us-nc</code>, <code>us-southeast</code>, <code>us-east</code>, <code>us</code>. Select <strong>rdu</strong> as your default.</li>
+<li>Back in Experimental Settings, set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong>.</li>
+<li>For each channel, open <strong>⋮ → Set Region Scope</strong>. Choose a <a href="#regions">region</a> and check the channel header.</li>
+</ol>
 </article>
 <article id="test">
 <small>05 · First message</small>
 <h3>Say hello on #test</h3>
-<p>Under <strong>Channels</strong>, add a hashtag channel called <strong>#test</strong>. Try a message like this one.</p>
+<p>Under <strong>Channels</strong>, add a hashtag channel called <strong>#test</strong>. Set its region to match your listener’s. Try a message like this one.</p>
 <blockquote>Hello from Cary! Can anyone hear me?</blockquote>
 <p>A reply confirms your message made the round trip. People may take a while to answer.</p>
 <details id="quiet"><summary>No reply?</summary>
@@ -86,9 +89,34 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <dt>Spreading factor</dt><dd>7</dd>
 <dt>Coding rate</dt><dd>5 (4/5)</dd>
 </dl>
-<details><summary>How region scopes work</summary>
-<p>Earlier guidance used <strong>rdu</strong> as the local default. We’re checking which scopes apply to each channel and firmware version. Keep your existing settings until confirmed.</p>
-<p>This sets the usual reach of outgoing broadcasts. Individual channels have separate scope settings. Check those too if you can’t hear a neighbor.</p>
+<h3 id="regions">Region scopes</h3>
+<p>Use <strong>rdu</strong> as your default and <strong>2 bytes</strong> for the path hash. Set each channel’s scope separately.</p>
+<dl>
+<dt><code>rdu</code></dt><dd>Triangle / RDUMesh</dd>
+<dt><code>us-nc</code></dt><dd>North Carolina</dd>
+<dt><code>us-southeast</code></dt><dd>Southeastern US</dd>
+<dt><code>us-east</code></dt><dd>Eastern US</dd>
+<dt><code>us</code></dt><dd>United States</dd>
+</dl>
+<details id="repeater"><summary>Repeater setup · Firmware 1.16+</summary>
+<p>Use the repeater CLI. Record your existing settings before changing them.</p>
+<h4>1. Configure and save regions</h4>
+<pre><code>region def us us-east us-southeast us-nc rdu
+region allowf *
+region default rdu
+region save</code></pre>
+<h4>2. Configure advertisements</h4>
+<pre><code>set path.hash.mode 2
+set advert.interval 240
+set flood.advert.interval 47</code></pre>
+<h4>3. Verify and advertise</h4>
+<pre><code>region list allowed
+region default
+get path.hash.mode
+get advert.interval
+get flood.advert.interval</code></pre>
+<p>Check the results against the settings above, then send a fresh advertisement.</p>
+<pre><code>advert</code></pre>
 </details>
 </article>
 <article id="channels">
