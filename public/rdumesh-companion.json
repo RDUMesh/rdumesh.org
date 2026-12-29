@@ -1,0 +1,92 @@
+{
+  "radio_settings": {
+    "frequency": 910525,
+    "bandwidth": 62500,
+    "spreading_factor": 7,
+    "coding_rate": 5
+  },
+  "channels": [
+    {
+      "name": "#test",
+      "secret": "9cd8fcf22a47333b591d96a2b848b73f",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#rdumesh",
+      "secret": "bbc5960403be80136a24d93f50e3df6e",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#raleigh",
+      "secret": "1a2999ed1fea10e2cdf456ff118193d9",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#cary",
+      "secret": "c110f06f35b1d3c9d8fefa835e0033da",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#apex",
+      "secret": "ec0b462307b8612142c24dd894f45a96",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#durham",
+      "secret": "99b93bed26de905b5dcfc07114f4ea0d",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#bullcity",
+      "secret": "196e9dda43b58ea755d35721b38a8786",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#hamradio",
+      "secret": "83c8b01997654265938da8765cbc7db9",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#2600",
+      "secret": "0663582d725a92213596b7eb090b4c76",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#emergency",
+      "secret": "e1ad578d25108e344808f30dfdaaf926",
+      "region_scope_name": "#rdu",
+      "region_scope_key": "d3675f22473d29df5d51bb922fb45ba7"
+    }
+  ],
+  "region_transport_keys": [
+    {
+      "name": "#rdu",
+      "key": "d3675f22473d29df5d51bb922fb45ba7"
+    },
+    {
+      "name": "#us-nc",
+      "key": "67d18d5c35d56b9658e80a991459ae36"
+    },
+    {
+      "name": "#us-southeast",
+      "key": "3b424e1d7d27a9c39aed713700846c7a"
+    },
+    {
+      "name": "#us-east",
+      "key": "00b04a5ffd28e287b1dd304dceaff6ff"
+    },
+    {
+      "name": "#us",
+      "key": "6c37b49873425debd05dc9232b0579d2"
+    }
+  ]
+}

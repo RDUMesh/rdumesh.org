@@ -1,5 +1,4 @@
 ---
-import Companion from '../Companion.astro'
 import Site from '../Site.astro'
 import External from '../External.astro'
 const discord='https://discord.gg/kKt8sjHrGF'
@@ -39,18 +38,28 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <li>Select <strong>Flash!</strong> and follow the prompts.</li>
 </ol>
 </article>
-<Companion/>
 <article id="pair">
-<small>04 · Bluetooth</small>
+<small>03 · Bluetooth</small>
 <h3>Pair your phone</h3>
 <p>Get MeshCore for <External href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</External> or <External href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</External>.</p>
 <ol>
-<li>Turn on Bluetooth on your phone.</li>
+<li>Attach the antenna, power on your radio and turn on Bluetooth on your phone.</li>
 <li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN shown on its screen.
 <br/><strong>No screen?</strong> The default PIN is <code>123456</code>. If you’ve changed it, use your current PIN.</li>
+<li>If prompted, choose a public name and select the <a href="#settings">US preset</a>.</li>
 </ol>
-<p>MeshCore may ask again on first connection. If step 3 showed <strong>Done.</strong>, choose <strong>Skip Setup</strong> if offered, or keep your name and select the <a href="#settings">same US preset</a>.</p>
-<p>On your phone, <a href="/rdumesh-companion-regions.json" download>download all five regions</a>. In MeshCore, open <strong>Settings → Extra Tools → Import Config</strong> and select the file. Keep <strong>rdu</strong> as your default.</p>
+</article>
+<article id="configure">
+<small>04 · RDUMesh</small>
+<h3>Import local settings</h3>
+<p>On your phone, download the US radio preset, ten local channels and five regions in one file.</p>
+<a class="button" href="/rdumesh-companion.json" download>Download RDUMesh config</a>
+<ol>
+<li>In MeshCore, open <strong>Settings → Extra Tools → Import Config</strong>. Select the file and import all three sections.</li>
+<li>In Settings, set <strong>Default Region Scope</strong> to <strong>rdu</strong> and <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong>.</li>
+</ol>
+<details><summary>Already have channels?</summary>
+<p>New channels use <strong>rdu</strong>. For existing channels, including Public, open each channel and choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages.</p></details>
 </article>
 <article id="test">
 <small>05 · First message</small>
@@ -67,7 +76,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="settings">
 <small>Companion reference</small>
 <h2>Radio settings</h2>
-<p>Step 3 uses these US preset values. Local guidance is under review. <External href={discord}>Ask a local operator ↗</External> if you’re unsure.</p>
+<p>Step 4 uses these US preset values. Local guidance is under review. <External href={discord}>Ask a local operator ↗</External> if you’re unsure.</p>
 <dl>
 <dt>Frequency</dt><dd>910.525 MHz</dd>
 <dt>Bandwidth</dt><dd>62.5 kHz</dd>
@@ -88,7 +97,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="channels">
 <small>On the mesh</small>
 <h2>Channels</h2>
-<p>Everyone starts in Public. Step 3 adds the ten hashtag channels below. Keep personal details off public channels.</p>
+<p>Everyone starts in Public. Step 4 adds the ten hashtag channels below. Keep personal details off public channels.</p>
 <dl>
 <dt>Radio checks</dt><dd>#test</dd>
 <dt>Network talk</dt><dd>#rdumesh</dd>
