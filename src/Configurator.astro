@@ -1,12 +1,30 @@
 ---
-const regions=['us','us-east','us-southeast','us-nc','rdu']
-const base=['region def '+regions.join(' '),'region allowf *']
-const defaults=['region default *','region save','set path.hash.mode 2','set advert.interval 240','set flood.advert.interval 47']
+import {regionNames as regions} from './cascade'
+const base=['region def '+regions.join(' ')]
+
 ---
 <section id="setup">
 <small>KeyMind Cascade · Repeater only</small>
-<h2>Build your configuration</h2>
-<p>Start with the RDUMesh settings for a new repeater. Changes stay in your browser. Review the commands before using them on your radio.</p>
+<h2>Review your repeater</h2>
+<p>Connect a Cascade repeater with a USB data cable. Close other serial consoles, then select its port in desktop Chrome or Edge.</p>
+<div class="actions">
+<button class="button" id="read">Read repeater via USB</button>
+<button id="manual">Build a new configuration manually</button>
+</div>
+<p id="progress" role="status">Read only. The browser releases the port after reading. Nothing is sent to a server.</p>
+<div id="review" hidden>
+<p id="version"></p>
+<label id="naming" hidden>Choose a public repeater name
+<input form="config" name="node" id="node" maxlength="24" autocomplete="off" placeholder="Example: Oak Hill" disabled required/>
+<span>Use 1–24 letters, digits, spaces, periods, underscores or hyphens. Avoid private addresses.</span>
+</label>
+<table><caption>Review proposed changes</caption>
+<thead><tr><th>Setting</th><th>Current</th><th>Proposed</th></tr></thead>
+<tbody id="comparison"></tbody></table>
+<p>The radio returns a compact rule summary, which may be incomplete. The proposed policy replaces the whole table. Existing regional definitions are left in place. Changing a default region enables forwarding for it.</p>
+<details><summary>Regional definitions on this repeater</summary><pre id="tree"></pre></details>
+</div>
+<div id="editor" hidden>
 <div class="builder">
 <form id="config">
 <label>Default region
@@ -14,7 +32,7 @@ const defaults=['region default *','region save','set path.hash.mode 2','set adv
 <option value="*">* — Wildcard</option>
 {regions.slice().reverse().map(region=><option>{region}</option>)}
 </select></label>
-<p>The regional setup allows unscoped floods with <code>region allowf *</code>. Choosing a named default also enables flooding for that region.</p>
+<p id="manualNote">A new setup includes all five regional definitions. Choosing a named default also enables flooding for that region.</p>
 <label>Advertisement path hash
 <select name="hash">
 <option value="2">3 bytes · Mode 2</option>
@@ -29,18 +47,26 @@ const defaults=['region default *','region save','set path.hash.mode 2','set adv
 <input name="flood" type="number" value="47" min="3" max="168" required/>
 <span>3–168 hours</span></label>
 </div>
+<label>Flood filters
+<select id="policy" name="policy">
+<option value="local">RDUMesh · proposed defaults</option>
+<option value="keep">Skip filter replacement</option>
+</select></label>
+<p id="warning">Keep unscoped text on Public, #hamradio and #rdumesh. Drop other unscoped floods. <a href="#filters">How filtering works ↓</a></p>
+<label id="consent"><input type="checkbox" id="confirm"/> I understand these commands delete all existing flood rules. I’ve reviewed my backup and firmware support.</label>
 <button type="reset">Reset to RDUMesh defaults</button>
 </form>
 <div class="output">
 <h3>Repeater CLI</h3>
-<pre><code id="commands" data-base={base.join('\n')}>{[...base,...defaults].join('\n')}</code></pre>
+<pre><code id="commands" data-base={base.join('\n')}></code></pre>
 <div class="actions"><button id="copy" class="button">Copy commands</button><button id="download">Download .txt</button></div>
 <div role="status" id="feedback"></div>
 </div>
 </div>
-<noscript>Enable JavaScript to customize the default commands above.</noscript>
-<p>On an existing repeater, record the region tree and permissions first. These commands can broaden forwarding. They leave channel filter rules unchanged.</p>
-<h3>Check before advertising</h3>
+</div>
+<noscript>Enable JavaScript to read or build a configuration.</noscript>
+
+<details><summary>Check before advertising</summary>
 <p>Confirm your firmware supports each command. After applying the configuration, compare these results with your selections.</p>
 <pre><code>region list allowed
 region default
@@ -48,13 +74,24 @@ get path.hash.mode
 get advert.interval
 get flood.advert.interval</code></pre>
 <p>Once verified, run <code>advert</code> separately to announce the repeater.</p>
-</section>
+</details></section>
 <style>
+[hidden]{display:none!important}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+caption{text-align:left;font-size:1.3em;font-weight:700}
+th,td{padding:10px 5px;border-bottom:1px solid #ccd9d5;overflow-wrap:anywhere}
+:global(#comparison tr.changed){background:#e6f3ed}
+#naming{max-width:32em}
+#version{overflow-wrap:anywhere}
+@media(max-width:500px){table{font-size:14px}}
+
 .builder{display:grid;grid-template-columns:1fr 1.12fr;gap:24px;margin:28px 0}
 .builder>*{min-width:0}
 label{display:block;font-weight:700;margin-bottom:16px}
 input,select{display:block;background:white;color:inherit;font:inherit;font-weight:500;border:1px solid #668484;border-radius:7px;width:100%;padding:10px;margin-top:5px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=checkbox]{display:inline;width:auto}
+#comparison{font-size:15px}
 span,form p{font-size:14px;font-weight:400}
 .output{background:#10353b;color:white;padding:22px;border-radius:14px;align-self:start}
 .output h3{color:white;margin-top:0}
@@ -68,22 +105,114 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:740px){.builder{grid-template-columns:1fr}}
 </style>
 <script>
+import {available,readCascade,policy} from './cascade'
+
 const form=document.querySelector<HTMLFormElement>('#config')!
 const code=document.querySelector<HTMLElement>('#commands')!
 const copy=document.querySelector<HTMLButtonElement>('#copy')!
 const download=document.querySelector<HTMLButtonElement>('#download')!
 const feedback=document.querySelector<HTMLElement>('#feedback')!
+const el=(id:string)=>document.getElementById(id)!
+const read=el('read') as HTMLButtonElement
+const manual=el('manual') as HTMLButtonElement
+const node=el('node') as HTMLInputElement
+const progress=el('progress')
+let current:Awaited<ReturnType<typeof readCascade>>|undefined
+if(!available()){
+ read.disabled=true
+ progress.textContent='USB requires a browser with Web Serial. You can still use the manual builder.'
+}
+function clear(){
+ current=undefined
+ el('editor').hidden=el('review').hidden=true
+ node.disabled=true
+ form.reset()
+ el('comparison').replaceChildren()
+ el('tree').textContent=el('version').textContent=''
+}
+manual.onclick=()=>{
+ clear()
+ el('manualNote').hidden=false
+ el('editor').hidden=false
+ progress.textContent='Manual template for a new repeater. This includes region definitions and allows unscoped flooding.'
+ update()
+}
+read.onclick=async()=>{
+ clear()
+ read.disabled=manual.disabled=true
+ progress.textContent='Select your repeater’s USB port.'
+ try{
+  current=await readCascade(message=>progress.textContent=message)
+  const unnamed=!current.name||/^repeater$/i.test(current.name)
+  node.disabled=el('naming').hidden=!unnamed
+  el('version').textContent='Firmware reported by radio: '+current.version
+  el('tree').textContent=Object.entries(current.tree).map(([key,value])=>key+': '+value).join('\n')
+  el('review').hidden=el('editor').hidden=false
+  el('manualNote').hidden=true
+  progress.textContent='Snapshot complete. USB disconnected. Read again after making changes.'
+  update()
+  if(unnamed)node.focus()
+ }catch(error){
+  clear()
+  progress.textContent=error instanceof DOMException?'No snapshot taken. Select the repeater port and close any other serial apps.':String(error)
+ }finally{read.disabled=manual.disabled=false}
+}
+const consent=el('confirm') as HTMLInputElement
 function update(){
  const data=new FormData(form)
- const valid=form.checkValidity()
- copy.disabled=download.disabled=!valid
- feedback.textContent=valid?'':'Check the interval ranges before exporting.'
- code.textContent=valid?[code.dataset.base,'region default '+data.get('region'),'region save',
- 'set path.hash.mode '+data.get('hash'),'set advert.interval '+Number(data.get('local')),
- 'set flood.advert.interval '+Number(data.get('flood'))].join('\n'):''
+ const name=node.value.trim()
+ const needName=!node.disabled
+ const goodName=!needName||!/^repeater$/i.test(name)&&/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(name)
+ const replace=data.get('policy')==='local'
+ const unsupported=current&&!/^>\s*(?:off$|\d+=)/i.test(current.filters)
+ const blocked=replace&&unsupported
+ el('consent').hidden=el('warning').hidden=!replace
+ const valid=form.checkValidity()&&goodName&&!blocked
+ const rows=el('comparison')
+ rows.replaceChildren()
+ function row(label:string,before:string,after:string){
+  const tr=document.createElement('tr')
+  if(before!==after)tr.className='changed'
+  for(const text of [label,before,before===after?'Keep':after]){
+   const td=document.createElement('td')
+   td.textContent=text
+   tr.append(td)
+  }
+  rows.append(tr)
+ }
+ const lines:string[]=[]
+ if(current){
+  row('Public name',current.name||'Unnamed',needName?(goodName?name:'Name required'):current.name)
+  if(needName&&goodName&&name!==current.name)lines.push('set name '+name)
+ }else lines.push(code.dataset.base!)
+ const region=String(data.get('region'))
+ if(current){
+  row('Default scope',current.region,region)
+  const wildcard=current.wildcard||'Denied'
+  const before=wildcard==='F'?'Allowed':wildcard
+  row('Unscoped floods',before,replace?'except-text':region==='*'&&current.region!=='*'?'Allowed':before)
+  row('Flood rules',current.filters.replace(/^>\s*/,''),replace?'Replace with RDUMesh defaults':current.filters.replace(/^>\s*/,''))
+ }
+ if(current?.region!==region)lines.push('region default '+region,'region save')
+ for(const [key,label,command,unit] of [
+  ['hash','Path hash','path.hash.mode',' bytes'],
+  ['local','Local advert','advert.interval',' min'],
+  ['flood','Flood advert','flood.advert.interval',' h']
+ ] as const){
+  const value=String(Number(data.get(key)))
+  const show=(v:string)=>key==='hash'?(Number(v)+1)+unit:v==='0'?'Off':v+unit
+  if(current)row(label,show(current[key]),data.get(key)?show(value):'Required')
+  if(current?.[key]!==value)lines.push('set '+command+' '+value)
+ }
+ if(replace)lines.push(...policy,'region get *','get flood.rule')
+ const reopen=!replace&&current&&current.region!=='*'&&region==='*'&&current.wildcard!=='F'
+ copy.disabled=download.disabled=!valid||!lines.length||(replace&&!consent.checked)||Boolean(reopen)
+ feedback.textContent=blocked?'This firmware did not return a rule table. Skip filter replacement to continue.':reopen?'Changing the default to * would reopen wildcard forwarding. Keep the existing region or review the proposed filter policy.':!goodName?'Enter a valid repeater name.':!valid?'Check the interval ranges before exporting.':!lines.length?'No changes needed.':''
+ code.textContent=valid&&!reopen?lines.join('\n'):''
 }
+node.addEventListener('input',()=>{consent.checked=false;update()})
 form.addEventListener('submit',e=>e.preventDefault())
-form.addEventListener('input',update)
+form.addEventListener('input',event=>{if(event.target!==consent)consent.checked=false;update()})
 form.addEventListener('reset',()=>requestAnimationFrame(update))
 copy.onclick=async()=>{
  try{await navigator.clipboard.writeText(code.textContent!);feedback.textContent='Commands copied.'}

@@ -21,7 +21,12 @@ const discord='https://discord.gg/kKt8sjHrGF'
 <p>Check the firmware and current rules in the repeater CLI.</p>
 <pre><code>ver
 get flood.rule</code></pre>
-<p>Rule support varies by build. Ask <External href={discord}>RDUMesh operators on Discord ↗</External> for local rules before making changes. The <External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade filtering reference ↗</External> explains how rules interact.</p>
+<p><strong>Proposed RDUMesh defaults.</strong> Operators at Eastern and Kildare report using this approach on Cascade 1.17.x and 1.18. Check support on your exact build before replacing any rules.</p>
+<ol><li>Exempt unscoped group text on Public, #hamradio and #rdumesh from the final drop.</li>
+<li>Restrict wildcard forwarding to text exceptions.</li>
+<li>Drop other unscoped floods. Normally scoped traffic still follows the repeater’s regional policy.</li></ol>
+<p>The default region controls outgoing scope. Configure it before the wildcard filter because setting it to * can reopen unscoped flooding. Verify with <code>region get *</code> and <code>get flood.rule</code>.</p>
+<p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade filtering reference ↗</External> · <External href={discord}>Ask local operators ↗</External></p>
 </section>
 </main></Site>
 <style>.operators{max-width:1040px}.operators>section p{max-width:70ch}</style>
