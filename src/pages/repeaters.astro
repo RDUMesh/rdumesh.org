@@ -1,13 +1,15 @@
 ---
+import Configurator from "../Configurator.astro"
 import Site from '../Site.astro'
 import External from '../External.astro'
 const discord='https://discord.gg/kKt8sjHrGF'
 ---
 <Site title="Repeater setup">
-<main class="wrap guide">
+<main class="wrap guide operators">
 <small>Operator guide</small>
 <h1>Repeater setup</h1>
 <p>Offering a rooftop or a sunny spot? <a href="/host/">See what hosting involves →</a></p>
+<Configurator/>
 <section>
 <h2>Choose your firmware</h2>
 <p>RDUMesh recommends <strong>KeyMind Cascade</strong> for supported repeaters. In the <External href="https://mikecarper.github.io/MeshCore/firmware_picker/">Cascade firmware picker ↗</External>, choose Repeater and match your exact board and revision.</p>
@@ -21,25 +23,5 @@ const discord='https://discord.gg/kKt8sjHrGF'
 get flood.rule</code></pre>
 <p>Rule support varies by build. Ask <External href={discord}>RDUMesh operators on Discord ↗</External> for local rules before making changes. The <External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade filtering reference ↗</External> explains how rules interact.</p>
 </section>
-<section id="setup">
-<h2>Regions and advertisements</h2>
-<p>These MeshCore 1.16+ commands cover regional routing and advertisements. Check support on your build. The wildcard allows all regions and can broaden an existing policy.</p>
-<p>Use the repeater CLI. Record your existing settings before changing them.</p>
-<h3>1. Configure and save regions</h3>
-<pre><code>region def us us-east us-southeast us-nc rdu
-region allowf *
-region default rdu
-region save</code></pre>
-<h3>2. Configure advertisements</h3>
-<pre><code>set path.hash.mode 2
-set advert.interval 240
-set flood.advert.interval 47</code></pre>
-<h3>3. Verify and advertise</h3>
-<pre><code>region list allowed
-region default
-get path.hash.mode
-get advert.interval
-get flood.advert.interval</code></pre>
-<p>Check the results against the settings above, then send a fresh advertisement.</p>
-<pre><code>advert</code></pre>
-</section></main></Site>
+</main></Site>
+<style>.operators{max-width:1040px}.operators>section p{max-width:70ch}</style>
