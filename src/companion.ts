@@ -10,7 +10,7 @@ type Device=EventTarget & {gatt:{connect():Promise<{getPrimaryService(id:string)
 type Bluetooth={requestDevice(options:object):Promise<Device>}
 const bluetooth=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth
 export const supported=!!bluetooth
-const channels=['#test','#rdumesh']
+const channels=['#test','#rdumesh','#raleigh','#cary','#apex','#durham','#bullcity','#hamradio','#2600','#emergency']
 const same=(a:Uint8Array,b:Uint8Array)=>a.length===b.length&&a.every((v,i)=>b[i]===v)
 async function publicKey(label:string){
  return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(label))).slice(0,16)
@@ -38,7 +38,7 @@ async function read(send:Request,progress:Progress,start:number,end:number){
   const name=decode(frame.slice(2,34))
   if(!name&&i>0&&frame.slice(34).every(v=>v===0))free.push(i)
   if(channels.includes(name.toLowerCase())){
-   check(same(frame.slice(34),await publicKey(name.toLowerCase())),'Channel conflict')
+   check(same(frame.slice(34),await publicKey(name.toLowerCase())),'Channel conflict '+name.toLowerCase())
    found.add(name.toLowerCase())
   }
   progress(start+Math.round((i+1)*(end-start)/device[3]),start<50?'Checking channels…':'Verifying settings…')
@@ -69,8 +69,8 @@ function recovery(error:unknown,phase:Phase){
  if(phase==='connect'||phase==='service')
   return 'Couldn’t connect. Move the radio closer, disconnect it from other apps and try again.'
  if(message==='Disconnected')return 'Bluetooth disconnected. Keep the radio nearby and reconnect. No settings changed.'
- if(message==='No free channels')return 'No free channels. Make room in the MeshCore app for the starter channels and try again.'
- if(message==='Channel conflict')return 'A starter channel has a different key. Check #test and #rdumesh in the app. No channels were replaced.'
+ if(message==='No free channels')return 'Not enough channel slots. Free up space in MeshCore or add channels manually.'
+ if(message.startsWith('Channel conflict '))return `Check ${message.split(' ')[2]} in MeshCore. Its key differs from the public channel key. Nothing was replaced.`
  if(message==='Channel changed')return 'A channel changed during setup. Disconnect other apps and try again.'
  if(message==='Check repeat mode')return 'This radio has repeat mode enabled. Check its radio settings in MeshCore before continuing.'
  if(message==='Incompatible radio')return 'Check that your radio runs current MeshCore Bluetooth Companion firmware.'

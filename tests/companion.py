@@ -1,4 +1,6 @@
 """Run against a static preview. No real Bluetooth device is accessed."""
+import hashlib
+import re
 import sys
 from playwright.sync_api import sync_playwright
 mock="""
@@ -7,7 +9,7 @@ window.advertName='Pine'
 window.hash=0
 window.scope=new Uint8Array([28])
 window.radio=new Uint8Array(10)
-window.slots=Array.from({length:5},(_,i)=>{const s=new Uint8Array(50);s.set([18,i]);return s})
+window.slots=Array.from({length:16},(_,i)=>{const s=new Uint8Array(50);s.set([18,i]);return s})
 slots[1][2]=65;slots[1][34]=92
 const encoder=new TextEncoder()
 const tx=new EventTarget()
@@ -44,6 +46,13 @@ with sync_playwright() as p:
     t.add_init_script(mock)
     t.goto(sys.argv[1]+'/')
     assert t.locator('.cards article').evaluate_all('els=>els.map(e=>e.id)')==['radio','firmware','configure','pair','test']
+    link=t.locator('#pair a[download]')
+    profile=t.request.get(sys.argv[1]+link.get_attribute('href')).json()
+    def key(label):
+        return hashlib.sha256(label.encode()).hexdigest()[:32]
+    assert profile=={'region_transport_keys':[{'name':n,'key':key(n)} for n in '#rdu #us-nc #us-southeast #us-east #us'.split()]}
+    channels='#test #rdumesh #raleigh #cary #apex #durham #bullcity #hamradio #2600 #emergency'.split()
+    assert set(re.findall(r'#\w+',t.inner_text('#channels')))==set(channels)
     def connect():
         t.click('#connectRadio')
         t.wait_for_selector('#nickname')
@@ -55,7 +64,19 @@ with sync_playwright() as p:
     t.click('#publicName .button')
     t.wait_for_selector('#meter.done')
     assert t.inner_text('#meter')=='Done.'
-    assert t.evaluate('writes')==[8,11,61,63,32,32]
+    assert t.evaluate('writes')==[8,11,61,63]+[32]*10
+    def check_channels():
+        assert t.evaluate("""slots.slice(2,12).map(s=>[new TextDecoder().decode(s.slice(2,s.indexOf(0,2))),
+            Array.from(s.slice(34),v=>v.toString(16).padStart(2,'0')).join('')])""")==[[n,key(n)] for n in channels]
+    check_channels()
+    # Reproduce an earlier setup with just the two starter channels.
+    t.evaluate('writes.length=0; slots.slice(4).forEach(s=>s.fill(0,2))')
+    t.evaluate("document.querySelector('#connectRadio').click()")
+    t.wait_for_selector('#nickname')
+    t.click('#publicName .button')
+    t.wait_for_selector('#meter.done')
+    assert t.evaluate('writes')==[32]*8
+    check_channels()
     assert t.evaluate("Array.from(scope.slice(32),v=>v.toString(16).padStart(2,'0')).join('')")=='d3675f22473d29df5d51bb922fb45ba7'
     assert t.evaluate('slots[1][34]===92 && slots[1][2]===65 && slots[0][2]===0')
     assert t.evaluate('new DataView(radio.buffer).getUint32(0,true)')==910525
@@ -64,7 +85,10 @@ with sync_playwright() as p:
     assert t.input_value('#nickname')=='Maple'
     t.click('#publicName .button')
     t.wait_for_selector('#meter.done')
-    assert t.evaluate('writes.length')==6
+    assert t.evaluate('writes.length')==8
+    t.evaluate("writes.length=0; slots[5][34]^=1; document.querySelector('#connectRadio').click()")
+    t.wait_for_selector('#hint.problem')
+    assert '#cary' in t.inner_text('#hint') and not t.evaluate('writes.length')
     t.reload()
     t.evaluate('window.ignore=true')
     connect()
@@ -74,7 +98,7 @@ with sync_playwright() as p:
     t.reload()
     t.evaluate('slots.forEach(s=>s[2]=65)')
     t.click('#connectRadio')
-    t.wait_for_selector('text=No free channels',state='visible')
+    t.wait_for_selector('text=Not enough channel slots',state='visible')
     assert not t.evaluate('writes.length')
     print('Companion onboarding, cancel, name, preserve channels, repeat, failed verification and capacity passed')
     for target,reason,expected in [

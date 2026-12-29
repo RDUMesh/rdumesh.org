@@ -13,7 +13,7 @@
 <details id="manualRadio">
 <summary>Manual setup</summary>
 <p>In MeshCore, set your public name and select the <a href="#settings">US radio preset</a>. In Settings, set Default Path Hash Size to <strong>2 bytes</strong> and Default Region Scope to <strong>rdu</strong>.</p>
-<p>Add <strong>#test</strong> and <strong>#rdumesh</strong> under Channels.</p>
+<p>Under Channels, add the <a href="#channels">RDUMesh hashtag channels</a>.</p>
 </details>
 </article>
 <style>
@@ -54,7 +54,7 @@ function ask(name:string,signal:AbortSignal){
   input.value=name
   input.setCustomValidity('')
   input.focus()
-  hint.textContent='Your name is public. Configure applies the US preset, local routing, #test and #rdumesh.'
+  hint.textContent='Your name is public. Configure applies the US preset, local routing and all 10 RDUMesh hashtag channels.'
   const stop=()=>reject(Error(signal.aborted?'Disconnected':'Canceled'))
   if(signal.aborted)return stop()
   signal.addEventListener('abort',stop,{once:true})
