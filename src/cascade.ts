@@ -58,8 +58,9 @@ export const policy = ['del flood.rule all',
  'set flood.rule.1 type=grp_txt hops=all channel=public in=none stop',
  'set flood.rule type=grp_txt hops=all channel=#hamradio in=none stop',
  'set flood.rule type=grp_txt hops=all channel=#rdumesh in=none stop',
- 'region denyf * except-text',
+ 'region denyf * except-text except-advert',
  'region save',
+ 'set flood.rule type=advert hops=all in=none pri=200 stop',
  'set flood.rule type=any hops=all in=none drop']
 
 function isSlot(line:string,slot:number){
@@ -144,25 +145,17 @@ export function plan(before:Snapshot, target:Selection){
  return lines
 }
 
-export function matchesPolicy(snapshot:Snapshot){
- if(!snapshot.complete||snapshot.wildcard!=='except-text'||snapshot.rules.length!==4)return false
- return ['public','#hamradio','#rdumesh','*'].every((channel,i)=>{
-  const type=i===3?'any':'grp_txt'
-  const action=i===3?'drop priority=0':'priority=0 stop'
-  const expected=`> ${i+1} type=${type} mode=radio hops=all channel=${channel} prefix=* in=none ${action}`
-  return snapshot.rules[i].replace(/\s+/g,' ').trim()===expected
- })
+function tokens(line:string){
+ return line.trim().toLowerCase().replace(/\bpri=/g,'priority=').split(/\s+/).sort().join(' ')
 }
 
-function verifyRules(after:Snapshot){
- if(after.wildcard!=='except-text'||after.rules.length!==4||after.filters.includes('...'))
-  throw Error('Wildcard or rule count mismatch.')
- const channels=['public','#hamradio','#rdumesh','*']
- after.rules.forEach((line,i)=>{
-  const words=line.replace(/^> /,'').toLowerCase().split(/\s+/)
-  const required=[String(i+1),'type='+(i===3?'any':'grp_txt'),'channel='+channels[i],
-   'in=none','hops=all',i===3?'drop':'stop']
-  if(!required.every(word=>words.includes(word)))throw Error('Check flood rule '+(i+1)+' manually.')
+export function matchesPolicy(snapshot:Snapshot){
+ if(!snapshot.complete||tokens(snapshot.wildcard)!=='except-advert except-text'||snapshot.rules.length!==5)return false
+ return ['public','#hamradio','#rdumesh','*','*'].every((channel,i)=>{
+  const type=i===4?'any':i===3?'advert':'grp_txt'
+  const action=i===4?'drop':'stop'
+  const expected=`> ${i+1} type=${type} mode=radio hops=all channel=${channel} prefix=* in=none priority=${i===3?200:0} ${action}`
+  return tokens(snapshot.rules[i])===tokens(expected)
  })
 }
 
@@ -175,7 +168,7 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
   if(target.replace){
    if(!/^>\s*(off$|\d+=)/i.test(before.filters)||!before.complete)
     throw Error('Incomplete rule summary. Review filters manually.')
-   await query('get flood.rule.4',/^(?:>\s*4\s+.+|set fr\.4 .+|Err - empty filter slot)$/i)
+   await query('get flood.rule.5',/^(?:>\s*5\s+.+|set fr\.5 .+|Err - empty filter slot)$/i)
   }
   let last=''
   try{
@@ -202,7 +195,9 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
    for(const key of ['name','region','hash','local','flood'] as const)
     if(after[key]!==target[key])throw Error('Readback mismatch for '+key+': expected '+target[key]+', received '+after[key]+'.')
    if(after.key!==before.key)throw Error('Identity changed.')
-   if(target.replace)verifyRules(after)
+   if(target.replace){
+    if(!matchesPolicy(after))throw Error('Check wildcard exceptions and all five flood rules, including advert priority 200.')
+   }
    else if(after.filters!==before.filters||JSON.stringify(after.rules)!==JSON.stringify(before.rules)||
     after.wildcard!==before.wildcard)throw Error('Check the forwarding policy manually.')
    return after

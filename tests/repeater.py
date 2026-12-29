@@ -19,7 +19,7 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  commands.push(query)
  const replies={'ver':'Cascade 1.18 (Build: test)','get role':'> repeater',
   'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is '+(window.defaultRegion||'*'),
-  'region get *':'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
+  'region get *':window.wildcard||'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
   'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
  for(const [key,val] of Object.entries(regions))replies['region get '+key]=val
  if(query==='region put us-east us'){
@@ -41,10 +41,14 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  if(query==='del flood.rule all'){window.rules=[]; replies[query]='OK - all flood filters removed'}
  if(query.startsWith('set flood.rule')){
   const rule=(rules.length+1)+' '+query.slice(query.indexOf('type=')).replace('in=none drop','channel=* in=none drop')
-  rules.push(rule.replace(' hops=', ' mode=radio hops=').replace(' in=none stop',' prefix=* in=none  priority=0 stop').replace(' in=none drop',' prefix=* in=none drop priority=0'))
+  rules.push(rule.replace('in=none pri=200 stop','channel=* prefix=* in=none priority=200 stop').replace(' hops=', ' mode=radio hops=').replace(' in=none stop',' prefix=* in=none  priority=0 stop').replace(' in=none drop',' prefix=* in=none drop priority=0'))
   replies[query]='OK - '+rule
  }
- if(['region save','region denyf * except-text'].includes(query))replies[query]='OK'
+ if(query==='region denyf * except-text except-advert'){
+  window.wildcard='* except-advert except-text'
+  replies[query]='OK'
+ }
+ if(query==='region save')replies[query]='OK'
  if(query===window.rejectCommand)replies[query]='Err - rejected'
 
  if(window.drop && query==='get name'){queue.close();return}
@@ -62,15 +66,16 @@ with sync_playwright() as p:
     t.click('#read')
     t.wait_for_selector('#node')
     assert t.is_disabled('#copy')
-    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==4
+    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==5
     assert 'advert.interval' in t.inner_text('#comparison')
     t.fill('#node','Oak Hill')
     text=t.text_content('#commands')
     assert text.startswith('set name Oak Hill\nregion put us-east us\nregion save\nset advert.interval 240')
+    assert 'region denyf * except-text except-advert\nregion save\nset flood.rule type=advert hops=all in=none pri=200 stop\nset flood.rule type=any hops=all in=none drop' in text
     assert text.count('in=none drop')==1
     assert text.index('channel=public')<text.index('channel=#hamradio')<text.index('channel=#rdumesh')<text.index('region denyf')<text.index('in=none drop')
     assert t.is_disabled('#copy')
-    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==4
+    assert 'Slot 1' in t.inner_text('#rules') and t.locator('#added pre').count()==5
     assert 'advert.interval' in t.inner_text('#comparison')
     t.check('#confirm')
     assert t.is_enabled('#copy')
@@ -139,7 +144,7 @@ with sync_playwright() as p:
     t.evaluate("window.defaultRegion='rdu'")
     review(True)
     result=apply()
-    assert 'Checked the wildcard and four flood rules' in result,result
+    assert 'Checked the wildcard and five flood rules' in result,result
     print('Cancel, changed device, readback mismatch, partial write, keep and replacement passed')
 
     assert t.evaluate("window.defaultRegion")== '<null>'
@@ -155,5 +160,5 @@ with sync_playwright() as p:
     t.click('#read')
     t.wait_for_selector('#comparison tr')
     assert 'set fr.63' in t.text_content('#rules')
-    assert '5 rules' in t.inner_text('#comparison')
+    assert '6 rules' in t.inner_text('#comparison')
     print('Truncated summary with compact rule in slot 63 passed')
