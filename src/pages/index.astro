@@ -45,7 +45,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <ol>
 <li>Attach the antenna, power on your radio and turn on Bluetooth on your phone.</li>
 <li>Tap <strong>Connect</strong> in MeshCore. Select your radio and enter the PIN shown on its screen.
-<br/><strong>No screen?</strong> The default PIN is <code>123456</code>. If you’ve changed it, use your current PIN.</li>
+<br/><strong>No screen?</strong> The default PIN is <code>123456</code>. Use this radio’s current PIN if you changed it. Importing settings won’t change the PIN.</li>
 <li>If prompted, choose a public name and select the <a href="#settings">US preset</a>.</li>
 </ol>
 </article>
@@ -56,7 +56,7 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <a class="button" href="/rdumesh-companion.json" download>Download RDUMesh config</a>
 <ol>
 <li>In MeshCore, open <strong>Settings → Extra Tools → Import Config</strong>. Select the file and import all three sections.</li>
-<li>In Settings, set <strong>Default Region Scope</strong> to <strong>rdu</strong> and <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong>.</li>
+<li>After import, open Settings. Set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong> and <strong>Default Region Scope</strong> to <strong>rdu</strong>.</li>
 </ol>
 <details><summary>Already have channels?</summary>
 <p>New channels use <strong>rdu</strong>. For existing channels, including Public, open each channel and choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages.</p></details>
