@@ -28,6 +28,7 @@ jobs:
           python3 -m pip install beautifulsoup4
           python3 tests/blog.py --live
           python3 tests/metadata.py
+          sha256sum -c tests/phone.sha256
       - name: Package static output and publish
         env:
           GH_TOKEN: ${{ github.token }}
