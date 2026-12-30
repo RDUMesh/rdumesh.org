@@ -1,5 +1,7 @@
 ---
 import {regionNames as regions} from './cascade'
+import network from '../catalog/network.json'
+const defaults=network.profiles.repeater
 const base=['region def '+regions.join(' ')]
 
 ---
@@ -28,16 +30,16 @@ const base=['region def '+regions.join(' ')]
 </select></label>
 <label>Path hash
 <select name="hash">
-<option value="2">3 bytes</option>
+<option value="2" selected={defaults.pathBytes===3}>3 bytes</option>
 <option value="1">2 bytes</option>
 <option value="0">1 byte</option>
 </select></label>
 
 <label>Local · min
-<input name="local" type="number" value="240" min="60" max="240" step="2" required/>
+<input name="local" type="number" value={defaults.localMinutes} min="60" max="240" step="2" required/>
 <span>60–240, even</span></label>
 <label>Flood · h
-<input name="flood" type="number" value="47" min="3" max="168" required/>
+<input name="flood" type="number" value={defaults.floodHours} min="3" max="168" required/>
 <span>3–168</span></label>
 <label>Flood filters
 <select id="policy" name="policy">
