@@ -7,7 +7,9 @@ export function getStaticPaths() {
 }
 const { path, title, entries } = Astro.props
 ---
-<Site title={title}>
+<Site title={title} description={path === 'blog'
+  ? 'Read RDUMesh field reports, MeshCore guides and community news from the Triangle and surrounding North Carolina counties.'
+  : `Browse RDUMesh posts ${path.startsWith('author/') ? 'by' : 'tagged'} ${title} about MeshCore in North Carolina.`}>
   <main class="wrap guide">
     {path === 'blog' ? <small>RDUMesh</small> : <a href="/blog/">← All posts</a>}
     <h1>{title}</h1>

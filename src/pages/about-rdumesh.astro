@@ -1,4 +1,5 @@
 ---
+import { seats } from '../region'
 import Site from '../Site.astro'
 import body from '../legacy/about-rdumesh.html?raw'
 ---
@@ -6,5 +7,9 @@ import body from '../legacy/about-rdumesh.html?raw'
   <main class="wrap guide">
     <h1>About RDUMesh</h1>
     <div set:html={body}/>
+    <details id="county-seats">
+      <summary>Our 16 counties and their county seats</summary>
+      <dl>{Object.entries(seats).map(([county, seat]) => <><dt>{county} County</dt><dd>{seat}</dd></>)}</dl>
+    </details>
   </main>
 </Site>
