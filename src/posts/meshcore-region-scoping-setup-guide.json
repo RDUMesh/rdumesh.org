@@ -1,0 +1,23 @@
+{
+  "title": "MeshCore Region Scoping: A Practical Setup Guide",
+  "seo": "MeshCore Region Scoping Setup Guide | RDUMesh",
+  "description": "Configure MeshCore region scopes across repeaters, companion radios, channels, and room servers, with migration steps and firmware compatibility notes.",
+  "excerpt": "",
+  "author": "Magz",
+  "by": "magnus",
+  "published": "2026-08-09T18:26:38.000Z",
+  "modified": "2026-12-29T21:37:03.833Z",
+  "tags": [
+    "meshcore",
+    "guide"
+  ],
+  "cover": "/content/images/size/w1200/2026/08/openai_codex_gpt-image-2-high_20260807_220453_d3dc60c5.png",
+  "caption": "<span style=\"white-space:pre-wrap\">A repeater board at the center of a scoped mesh. Zine-style cover illustration in sharpie and watercolor.</span>",
+  "alt": "Zine-style sharpie and watercolor illustration of a Heltec WiFi LoRa 32 V4 repeater board with antenna and solar panel, wireframe topology lines spreading across mountains and city skyline.",
+  "changes": [
+    {
+      "date": "2026-12-29T21:37:03.833Z",
+      "summary": "Updated region names, companion settings and Cascade filtering."
+    }
+  ]
+}

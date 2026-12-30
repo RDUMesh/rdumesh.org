@@ -1,0 +1,23 @@
+{
+  "title": "RDUMesh.org FAQ",
+  "seo": "Mesh Radio Network FAQ: RDUMesh for Raleigh, Durham, Chapel Hill",
+  "description": "MeshCore FAQ for RDUMesh.org in Central NC: Building a resilient off-grid LoRa mesh network. Hardware, setup, antennas, privacy & community tips.",
+  "excerpt": "You have questions. We have answers.",
+  "author": "AkkerKid",
+  "by": "darius",
+  "published": "2026-02-26T03:38:48.000Z",
+  "modified": "2026-12-29T21:37:03.833Z",
+  "tags": [
+    "faq",
+    "community"
+  ],
+  "cover": "https://images.unsplash.com/photo-1590859808308-3d2d9c515b1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDN8fG1lc2h8ZW58MHx8fHwxNzcyMDc3MTAwfDA&ixlib=rb-4.1.0&q=80&w=2000",
+  "caption": "<span style=\"white-space:pre-wrap\">Photo by </span><a href=\"https://unsplash.com/@urielsc26?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Uriel SC</span></a><span style=\"white-space:pre-wrap\"> / </span><a href=\"https://unsplash.com/?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Unsplash</span></a>",
+  "alt": "RDUMesh.org FAQ",
+  "changes": [
+    {
+      "date": "2026-12-29T21:37:03.833Z",
+      "summary": "Updated flashing, routing and two-way testing."
+    }
+  ]
+}

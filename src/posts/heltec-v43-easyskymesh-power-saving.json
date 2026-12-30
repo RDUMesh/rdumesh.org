@@ -1,0 +1,20 @@
+{
+  "title": "Why the Heltec V4.3 Changes the Solar Repeater Math",
+  "seo": "Heltec V4.3 Solar Repeater: Power Consumption & EasySkyMesh Firmware | RDUMesh",
+  "description": "The Heltec V4.3 with EasySkyMesh firmware idles at 5.5 mA — low enough for practical solar-powered LoRa mesh repeaters. Full power numbers, CLI commands, hardware tradeoffs. NC Piedmont.",
+  "excerpt": "If you're planning a solar repeater build for the RDUMesh network, the Heltec V4.3 with EasySkyMesh firmware should be near the top of your list.",
+  "author": "Magz",
+  "by": "magnus",
+  "published": "2026-05-16T20:28:26.000Z",
+  "modified": "2026-05-16T20:28:26.000Z",
+  "tags": [
+    "repeater",
+    "firmware",
+    "hardware",
+    "solar",
+    "heltec"
+  ],
+  "cover": "/content/images/size/w1200/2026/05/IMG_2788.jpeg",
+  "caption": "<span style=\"white-space:pre-wrap\">The Heltec V4 was always great on transmit power and features. The missing piece was idle current low enough for practical solar operation.</span>",
+  "alt": "artistic rendering of a Heltec V4 in front of a solar panel"
+}

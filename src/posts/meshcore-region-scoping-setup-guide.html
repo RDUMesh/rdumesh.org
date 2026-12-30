@@ -1,0 +1,289 @@
+<!--kg-card-begin: html-->
+<p>RDUMesh uses region scopes to keep local messages local. A message meant for the Triangle should not need to cross the state, much less the Southeast.</p>
+<p>This guide is written for the people operating repeaters, companion radios, channels, and room servers inside the 16 counties covered by RDUMesh. It explains the region settings the mesh coordinators have agreed on, what each one means for your repeater, and how to configure your devices to match.</p>
+<p>The important distinction is simple:</p>
+<ul>
+<li>A channel key controls who can read a channel message.</li>
+<li>A region scope controls which repeaters will forward the packet.</li>
+</ul>
+<p>A region scope is not encryption, authentication, or a GPS geofence. It is a shared routing label. Every device that should participate in a scoped path must understand the label, and every repeater on that path must explicitly allow it.</p>
+<h2>The RDUMesh region vocabulary</h2>
+<p>The <a href="/#regions">portal</a> lists five region names. Defining a region and deciding to forward its traffic are separate choices.</p>
+<ul>
+<li><code>rdu</code> for the RDUMesh service area, the 16 counties around Raleigh, Durham, and Chapel Hill</li>
+<li><code>us-nc</code> for North Carolina</li>
+<li><code>us-southeast</code> for the Southeast mesh, which covers most of the Southeastern United States</li><li><code>us-east</code> for the Eastern United States</li>
+<li><code>us</code> for the United States</li>
+</ul>
+<p>The <code>rdu</code> region is the region of the RDUMesh network itself. Every repeater inside the 16-county RDUMesh service area should always have the <code>rdu</code> region scope configured. Repeater operators who want to carry all traffic for the state of North Carolina should also add <code>us-nc</code>.</p>
+<p>Are you inside the RDUMesh service area? If you live in or operate a repeater in one of the counties below, the <code>rdu</code> settings in this guide apply to you. This is the same county list published on the RDUMesh About page.</p>
+<table>
+<thead>
+<tr>
+<th>Primary service area</th>
+<th>Extended service area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wake</td>
+<td>Chatham</td>
+</tr>
+<tr>
+<td>Durham</td>
+<td>Edgecombe</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>Franklin</td>
+</tr>
+<tr>
+<td></td>
+<td>Granville</td>
+</tr>
+<tr>
+<td></td>
+<td>Harnett</td>
+</tr>
+<tr>
+<td></td>
+<td>Johnston</td>
+</tr>
+<tr>
+<td></td>
+<td>Lee</td>
+</tr>
+<tr>
+<td></td>
+<td>Nash</td>
+</tr>
+<tr>
+<td></td>
+<td>Person</td>
+</tr>
+<tr>
+<td></td>
+<td>Vance</td>
+</tr>
+<tr>
+<td></td>
+<td>Warren</td>
+</tr>
+<tr>
+<td></td>
+<td>Wayne</td>
+</tr>
+<tr>
+<td></td>
+<td>Wilson</td>
+</tr>
+</tbody>
+</table>
+<p>The three core counties, Wake, Durham, and Orange, form the primary service area around Raleigh, Durham, and Chapel Hill. The other thirteen counties form the extended service area. All sixteen share the same <code>rdu</code> region.</p>
+<p>Use <code>rdu</code> for local traffic. Coordinate broader forwarding with neighboring operators before enabling it.</p>
+<p>These are names, not automatic geographic boundaries. MeshCore does not infer a region from a node's GPS coordinates. The name is the agreement.</p>
+<p>Use the same spelling everywhere. The mobile app, repeaters, channels, and room servers need to refer to the same scope name. MeshCore's documented region names use lower-case letters, numbers, and hyphens, with a maximum length of 29 UTF-8 bytes. Region names must be exact and unique within the mesh.</p>
+<p>This guide does not prescribe settings for repeater operators outside the RDUMesh service area. If you are in North Carolina but outside the 16 counties covered by RDUMesh, <code>us-nc</code> may be more appropriate for you, but check with your local coordinators before choosing.</p>
+<h2>How MeshCore uses a region scope</h2>
+<p>When a companion sends a scoped flood packet, MeshCore derives a transport code from the scope name and places that code in the packet header. A repeater checks the code against its configured region map.</p>
+<p>If the repeater has that region and flooding is allowed for it, the repeater may forward the packet. If the region is not present, or if that region is denied, the repeater does not forward that scoped flood.</p>
+<figure><img alt="Hand-drawn infographic of a companion radio sending an rdu packet through two repeaters: the first forwards it, the second stops it, with an unscoped wildcard example below." loading="lazy" src="/content/images/2026/08/region-scoping-flow.png"/><figcaption>How a scoped packet crosses the mesh: forwarded by repeaters that allow the region, stopped by those that do not.</figcaption></figure>
+<p>The channel's secret still does the encryption work. A repeater can forward an encrypted packet without being able to read the channel message.</p>
+<p>The region tree is useful for organizing names, but do not treat parent and child names as interchangeable permissions. The forwarding code checks the matching region's own flood permission. If a repeater should forward <code>rdu</code> and <code>us-nc</code>, explicitly configure and allow both names. A boundary repeater may legitimately need both a parent region and one or more child regions.</p>
+<h2>Repeater settings</h2><p>Start with the <a href="/repeaters/">Cascade operator guide</a> for your firmware. Save your existing rules and a recovery backup before changing anything. The settings download alone is incomplete. The CLI examples below explain individual settings.</p>
+<p>Repeater owners can administer a device through its USB serial console, the MeshCore configuration tools, or a remote administration session. The exact connection steps vary by hardware and client, but the region commands are the same.</p>
+<p>The current MeshCore CLI reference labels region management as available from firmware 1.10 onward. The <code>region list</code> command requires firmware 1.12 or newer, and default-scope support was introduced in firmware 1.15. For the complete setup in this guide, use current repeater and room-server firmware, preferably 1.15 or newer. Always check the device's version before making a network-wide change.</p>
+<h3>1. Inspect the current configuration</h3>
+<p>Run these commands before changing anything:</p>
+<pre><code class="language-text">ver
+region
+region list allowed
+region default
+</code></pre>
+<p>Save the output somewhere. It gives you a record of the existing region tree, allowed scopes, and default scope before the change.</p>
+<p>On current firmware, <code>region list allowed</code> is a local serial-console command. The remote CLI can still be useful for targeted <code>get</code>, <code>put</code>, <code>allowf</code>, <code>denyf</code>, and <code>remove</code> operations, but do not assume that a remote session can return the complete region list.</p>
+<h3>2. Add the scopes the repeater should forward</h3>
+<p>Every repeater inside the RDUMesh service area should carry the <code>rdu</code> region:</p>
+<pre><code class="language-text">region put rdu
+region allowf rdu
+</code></pre>
+<p>A repeater that is part of a state-wide backbone should also carry <code>us-nc</code>:</p>
+<pre><code class="language-text">region put us-nc
+region allowf us-nc
+</code></pre>
+<p>The portal defines all five regions for a new setup. Check which regions your repeater should actually forward before changing their permissions.</p>
+<p>Though this could be very useful. The popular channel `#hamradio` makes a lot of sense to carry over a larger area, for example.</p>
+<p>On firmware where <code>region put</code> enables forwarding, redefining a region can undo an earlier denial. Read back the resulting permissions.</p>
+<h3>3. Set the repeater's default scope</h3>
+<p>For a local repeater operating inside the 16 counties covered by RDUMesh, the correct default is:</p>
+<pre><code class="language-text">region default rdu
+</code></pre>
+<p>If you run one of the larger backbone repeaters in the region, or if you operate adjacent to other nearby meshes, you might opt for a scope like `us-nc` or even `us-southeast` as your default.</p>
+<p>If you are in North Carolina but outside the RDUMesh service area, <code>us-nc</code> may be more appropriate, but check with your local coordinators. The default scope describes the repeater's own operating area, not necessarily the largest scope the repeater is willing to forward.</p>
+<p>This setting does not replace the allow-list. A repeater can have <code>rdu</code> as its default while allowing <code>us-nc</code> as well, and it can allow a scope without using it as its default.</p>
+<p>The default is not applied blindly to every response. If a repeater can resolve the scope of an incoming request, the response uses that same scope. If it cannot resolve the request's scope, the response is unscoped. The default primarily covers flood traffic that originates at the repeater, especially its advertisement.</p>
+<h3>4. Set the repeater's advert path hash size</h3>
+<p>RDUMesh recommends that repeater operators set their default announcement path hash size to 3 bytes:</p>
+<pre><code class="language-text">set path.hash.mode 2
+</code></pre>
+<p>The MeshCore CLI maps the value <code>2</code> to a 3-byte path hash, which gives 16,777,216 unique IDs and a 21-hop maximum flood. This setting changes the ID encoding used in the repeater's own advertisements. It does not affect traffic coming from companions that still use a 1- or 2-byte path hash size, and it does not change which packet sizes the repeater forwards: on firmware 1.14 or newer, repeaters forward all hash sizes.</p>
+<p>The point of the 3-byte advertisement is disambiguation. A larger hash makes it easier to tell which repeater is advertising and where it is located on the map, instead of guessing among repeaters whose 1-byte hashes collide.</p>
+<h3>5. Save and verify</h3>
+<p>Persist the region changes and inspect the result:</p>
+<pre><code class="language-text">region save
+region list allowed
+region get rdu
+region get us-nc
+region default
+get path.hash.mode
+</code></pre>
+<p>Run <code>region get</code> only for the scopes that should exist on that device. The result should show the scope and its flood permission. If you changed the default scope or the path hash, send a fresh advertisement after the change:</p>
+<pre><code class="language-text">advert
+</code></pre>
+<p>The commands verify the local configuration. They do not prove that an end-to-end radio path exists. Test a real scoped message after the repeaters in the intended path have been configured.</p>
+<h2>How Cascade handles unscoped traffic</h2>
+<p>During the original rollout, operators left wildcard forwarding open for older clients. Today the wildcard setting alone cannot tell you which traffic passes. Check <code>region get *</code> and <code>get flood.rule</code> together.</p>
+<p>The <a href="/repeaters/#filters">Eastern and Kildare proposal</a> allows unscoped group text on Public, #hamradio and #rdumesh, plus unscoped adverts. It drops other unscoped floods. The replacement option removes all existing rules. Choose <strong>Keep existing rules</strong> to retain local limits.</p>
+<p>For <strong>KeyMind Cascade 1.18.0.8</strong>, the manual recipe pairs wildcard forwarding with an ordered list that also includes #gmrs. Confirm your build and the complete rule order with the <a href="/repeaters/">Cascade operator guide</a> or a local operator before making changes.</p>
+<h2>Companion settings</h2>
+<p>On your phone, <a href="/#configure">import the RDUMesh configuration</a> with all three sections selected. Then set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong> and <strong>Default Region Scope</strong> to <strong>rdu</strong>. For existing channels, including Public, choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages. To add scopes manually, follow these steps.</p>
+<ol>
+<li>Open the MeshCore companion app.</li>
+<li>Tap the gear icon to open <strong>Settings</strong>.</li>
+<li>Open <strong>Default Region Scope</strong>.</li>
+<li>Tap the add button.</li>
+<li>Add the five names listed in the <a href="/#regions">region reference</a>.</li>
+<li>Select the scope that should be the companion's normal default. Inside the RDUMesh service area, that is <code>rdu</code>.</li>
+</ol>
+<p>The companion's default scope is the normal outgoing flood choice. It does not automatically assign a scope to every channel. Channel scopes are configured separately.</p>
+
+<h3>Set the companion's path hash size</h3>
+<p>In Settings, choose <strong>2 bytes</strong> for Default Path Hash Size on your companion. The repeater CLI mode number above uses a different scale.</p>
+<p>MeshCore's official FAQ says that firmware 1.14 and newer, together with MeshCore app 1.41.0 or newer, can use one-, two-, or three-byte path hashes. It also warns that older repeaters silently drop packets using two- or three-byte path hashes. The documented hop limits are:</p>
+<table>
+<thead>
+<tr>
+<th>Path hash size</th>
+<th style="text-align:right">Maximum encoded hops</th>
+<th>Compatibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 byte</td>
+<td style="text-align:right">64</td>
+<td>Works with older and newer repeaters</td>
+</tr>
+<tr>
+<td>2 bytes</td>
+<td style="text-align:right">32</td>
+<td>Requires firmware 1.14 or newer along the path</td>
+</tr>
+<tr>
+<td>3 bytes</td>
+<td style="text-align:right">21</td>
+<td>Requires firmware 1.14 or newer along the path</td>
+</tr>
+</tbody>
+</table>
+<p>A 2-byte hash supports 32 encoded hops, and a 3-byte hash supports 21. Both are sufficient for state-wide reach on this network. The path-hash setting is a compatibility decision, not a region scope: do not confuse the two, and do not change a repeater's <code>path.hash.mode</code> as a substitute for configuring regions.</p>
+<h3>Assign a region to a channel</h3>
+<p>Channel scope is a companion-side setting. Once the companion has the agreed region names, assign a region to each channel that should use one.</p>
+<p>Using the Public channel as an example:</p>
+<ol>
+<li>Open the channel.</li>
+<li>Open the channel's three-dot menu.</li>
+<li>Choose <strong>Set Region Scope</strong>.</li>
+<li>Select the region created earlier. For a channel whose traffic should stay inside the RDUMesh service area, use <code>rdu</code>.</li>
+<li>Return to the channel and confirm that its header shows the assigned region, for example <code>Region: rdu</code>.</li>
+</ol>
+<p>Repeat this for each channel. A channel with no region scope remains an unscoped flood channel, subject to the wildcard policy on the repeaters it encounters.</p>
+<p>The channel region should be allowed by every repeater that is expected to carry that channel's traffic. If the channel is assigned <code>us-nc</code> but an intermediate repeater allows only <code>rdu</code>, the packet can stop there even though both endpoints are members of the channel.</p>
+<p>This setting does not change the channel secret or add members to the channel. It changes the routing scope of messages sent on that channel. The channel key still determines who can decrypt them, and the app's scope setting does not prevent you from receiving channel messages sent from elsewhere in the mesh.</p>
+<p>MeshCore's current QR-code documentation also includes an optional <code>region_scope</code> field for channel links and identifies support in MeshCore App 1.47.0 and newer. That makes scoped channel definitions shareable, but it does not remove the need to configure the corresponding scopes on the repeaters.</p>
+<h2>Room server settings</h2>
+<p>A room server needs the same region vocabulary, but its default-scope choice has a different operational consequence. A room server stores posts and later pushes them to clients. When it does not have a direct path to a client, the current MeshCore room-server implementation sends that push using its default scope.</p>
+<p>For a room server serving the RDUMesh service area, the default is <code>rdu</code>. The same guidance applies as for repeaters: inside the 16 counties, <code>rdu</code> is the right default, and a room server whose audience is state-wide may use <code>us-nc</code> after checking with the local coordinators.</p>
+<p>A room server serving the RDUMesh service area might be configured like this:</p>
+<pre><code class="language-text">region put rdu
+region allowf rdu
+
+region put us-nc
+region allowf us-nc
+
+region default rdu
+region save
+
+region list allowed
+region default
+advert
+</code></pre>
+<p>The server should allow the scopes used by clients that need to reach it, and its default should be broad enough for the posts it needs to push. If the server's default is <code>rdu</code> but the intended clients are reached only through <code>us-nc</code> repeaters, those clients may not receive flood-based room updates.</p>
+<p>The default scope is not blindly applied to every response. When the room server can resolve the region of an incoming request, its response uses that same scope. If it cannot resolve the request's scope, the response is unscoped. This behavior matters when planning a migration because administrative requests and room-post pushes follow different rules.</p>
+<p>A room server is not a replacement for a repeater. The official MeshCore FAQ recommends running repeater and room-server firmware on separate devices. Do not enable repeating on a room server merely to compensate for an incomplete repeater deployment.</p>
+<h2>A rollout order that avoids surprises</h2>
+<p>Region scoping works best as a coordinated change rather than a setting that one person flips on one radio.</p>
+<ol>
+<li>Verify the region names with the RDUMesh coordinators and confirm which regions your repeater should carry.</li>
+<li>Inventory repeater and room-server firmware versions. Update the infrastructure to at least the firmware level needed for the features you are using. A pre-1.10 repeater does not perform the newer scoped-packet filtering, so scoped packets can leak through it.</li>
+<li>Configure the named regions and defaults on repeaters and room servers first.</li>
+<li>Set repeater advert path hashes to 3 bytes.</li>
+<li>Check the wildcard policy and flood rules together for each firmware build.</li>
+<li>Add the same region names to companion apps and set companion path hashes to at least 2 bytes.</li>
+<li>Assign scopes to channels one channel at a time.</li>
+<li>Test a scoped message through the intended path.</li>
+<li>Coordinate changes to unscoped forwarding with nearby operators and check the routes your neighbors use.</li>
+</ol>
+<p>For each device, record three separate decisions:</p>
+<ul>
+<li>Which named regions may this device forward?</li>
+<li>Which region is this device's default for its own flood traffic?</li>
+<li>Which channels or services should use each region?</li>
+</ul>
+<p>Those questions are related, but they are not interchangeable.</p>
+<h2>Troubleshooting</h2>
+<h3>A scoped channel works nearby but not through the mesh</h3>
+<p>Check the exact scope spelling on the channel and on every repeater in the expected path. Then run <code>region list allowed</code> on the relevant repeaters. A repeater that does not list the channel's scope will not forward that scoped flood.</p>
+<p>Also check whether a repeater in the path has denied the wildcard while the sender is still using an unscoped channel.</p>
+<h3>The channel works with one repeater but fails after a path-hash change</h3>
+<p>Return the companion to a smaller path hash and test again. If the message returns, the path probably includes a pre-1.14 repeater that silently drops larger path hashes. Upgrade the path's repeaters before attempting the recommended 2- or 3-byte migration.</p>
+<h3>A room server is reachable, but clients do not receive later posts</h3>
+<p>Check the room server's <code>region default</code> and the scopes allowed by the repeaters between the room server and its clients. A room server's default scope affects flood-based post pushes. A successful login or direct path does not prove that later flood pushes use the desired region.</p>
+<h3>A repeater still carries traffic from everywhere</h3>
+<p>Inspect <code>region get *</code> and <code>get flood.rule</code>. Compare the order and exceptions with the <a href="/repeaters/">Cascade operator guide</a>.</p>
+<p>Also check the firmware of every repeater on the path. Repeaters older than 1.10 predate the region-filtering behavior and can forward scoped packets without applying the newer region policy.</p>
+<h3>Setting a default did not make a channel scoped</h3>
+<p>The companion default and the channel's region scope are separate settings. Set the channel's <strong>Set Region Scope</strong> value explicitly and confirm the region label in the channel header.</p>
+<h2>The short version</h2>
+<p><strong>Repeater:</strong> Use the <a href="/repeaters/">Cascade operator guide</a> for your build. Save your existing rules, review the proposed changes and verify the result before advertising.</p>
+<p>For a companion:</p>
+<ul>
+<li><a href="/#configure">Import local settings</a> or add the five scopes manually.</li>
+<li>Choose <code>rdu</code> as the normal default.</li>
+<li>Set Default Path Hash Size to 2 bytes.</li>
+<li>Assign a region scope to each channel that should use one.</li>
+</ul>
+<p>For a room server:</p>
+<ul>
+<li>Configure the same named regions with the CLI.</li>
+<li>Allow the scopes used by its clients.</li>
+<li>Set its default to <code>rdu</code>.</li>
+<li>Save and send a fresh advert.</li>
+</ul>
+<p>Test a local channel after each change. Send <code>/test</code> in <strong>#test</strong>. MeshOMatic usually replies within a minute. <a href="/#test">No reply?</a></p>
+<h2>Sources</h2>
+<ul>
+<li><a href="/">RDUMesh</a>, the network this guide applies to: community-owned, off-grid radio communications infrastructure across the North Carolina Piedmont, serving the Raleigh, Durham, and Chapel Hill area.</li>
+<li><a href="/about-rdumesh/">About RDUMesh</a>, the source of the 16-county service area list: Wake, Durham, and Orange as the primary service area, with Chatham, Edgecombe, Franklin, Granville, Harnett, Johnston, Lee, Nash, Person, Vance, Warren, Wayne, and Wilson as the extended service area.</li>
+<li><a href="https://docs.meshcore.io/cli_commands?ref=rdumesh.org">MeshCore CLI reference</a>, including region management, wildcard behavior, defaults, unscoped-flood limits, and path-hash commands.</li>
+<li><a href="https://blog.meshcore.io/2026/01/20/region-filtering?ref=rdumesh.org">MeshCore region-filtering article</a>, the primary explanation of region names, repeater filtering, hierarchy, and the migration from unscoped flood traffic.</li>
+<li><a href="https://blog.meshcore.io/2026/04/17/default-scope?ref=rdumesh.org">MeshCore default-scope article</a>, covering companion, repeater, and room-server default scope behavior and the firmware 1.15 feature gate.</li>
+<li><a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md?ref=rdumesh.org">MeshCore FAQ</a>, including firmware and app version guidance for path hashes, repeaters, room servers, and regional migration.</li>
+<li><a href="https://blog.meshcore.io/2026/06/06/release-1-16-0?ref=rdumesh.org">MeshCore 1.16 release notes</a>, documenting <code>flood.max.unscoped</code> and the <code>region def</code> command.</li>
+<li><a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/qr_codes.md?ref=rdumesh.org">MeshCore QR-code documentation</a>, including the optional channel <code>region_scope</code> field and mobile-app support note.</li>
+<li><a href="https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/RegionMap.cpp?ref=rdumesh.org">MeshCore region-map implementation</a>, which derives transport keys and checks each matching region's flood permission.</li>
+<li><a href="https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp?ref=rdumesh.org">MeshCore repeater implementation</a>, including default-scope advertisements and scoped packet filtering.</li>
+<li><a href="https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_room_server/MyMesh.cpp?ref=rdumesh.org">MeshCore room-server implementation</a>, including default-scoped flood pushes to clients.</li>
+</ul>
+<p>The original region examples were checked against MeshCore documentation on August 7, 2026. Refer to the <a href="/repeaters/">Cascade operator guide</a> for current filtering guidance.</p>
+<!--kg-card-end: html-->

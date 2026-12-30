@@ -1,0 +1,23 @@
+{
+  "title": "Device Quick Start Guide",
+  "seo": "How to Set Up Your MeshCore Device: Quick Start Guide | RDUMesh",
+  "description": "I've got this radio, now what?",
+  "excerpt": "I've got this radio, now what?",
+  "author": "Fauxreigner",
+  "by": "fauxreigner",
+  "published": "2026-02-27T03:26:00.000Z",
+  "modified": "2026-12-29T21:37:03.833Z",
+  "tags": [
+    "guide",
+    "hardware"
+  ],
+  "cover": "https://images.unsplash.com/photo-1611416976048-028a1d7f3e28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDN8fHJhZGlvJTIwZmxhc2h8ZW58MHx8fHwxNzcyMTU1MTExfDA&ixlib=rb-4.1.0&q=80&w=2000",
+  "caption": "<span style=\"white-space:pre-wrap\">Photo by </span><a href=\"https://unsplash.com/@agentj?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Agent J</span></a><span style=\"white-space:pre-wrap\"> / </span><a href=\"https://unsplash.com/?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Unsplash</span></a>",
+  "alt": "Device Quick Start Guide",
+  "changes": [
+    {
+      "date": "2026-12-29T21:37:03.833Z",
+      "summary": "Updated pairing, local settings and radio checks."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Your Pine Trees Are Not a Conspiracy: What We Actually Know About 915 MHz and Pine Needles",
+  "seo": "915 MHz Pine Tree Attenuation: What LoRa Mesh Operators Need to Know | RDUMesh",
+  "description": "Pine needles don't resonate at 915 MHz. They don't have to. Here's the actual science of what our most recognizable foliage does to mesh signals, and what to do about it.",
+  "excerpt": "Pine needles don't resonate at 915 MHz. They don't have to. Here's the actual science of what our most recognizable foliage does to mesh signals, and what to do about it.",
+  "author": "Magz",
+  "by": "magnus",
+  "published": "2026-05-02T21:19:43.000Z",
+  "modified": "2026-05-03T18:44:54.000Z",
+  "tags": [
+    "guide",
+    "rf"
+  ],
+  "cover": "/content/images/size/w1200/2026/05/ChatGPT-Image-May-2--2026-at-05_03_54-PM.png",
+  "caption": "<span style=\"white-space:pre-wrap\">Pine needles are 50 to 60 percent water by weight during the growing season. Water absorbs RF energy.</span>",
+  "alt": "Sepia-toned watercolor scene of longleaf pine trees with soft ink outlines with fading radio signals from a distant tower."
+}

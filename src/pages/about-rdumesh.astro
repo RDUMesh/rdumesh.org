@@ -1,0 +1,10 @@
+---
+import Site from '../Site.astro'
+import body from '../legacy/about-rdumesh.html?raw'
+---
+<Site seo="About RDUMesh | Community Mesh Network for Raleigh, Durham & Chapel Hill">
+  <main class="wrap guide">
+    <h1>About RDUMesh</h1>
+    <div set:html={body}/>
+  </main>
+</Site>

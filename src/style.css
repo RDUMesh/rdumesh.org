@@ -92,3 +92,11 @@ pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}
  nav{flex-wrap:wrap;gap:14px}
  nav div{order:3;width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap}
 }
+
+.more{position:relative;border:0;padding:0}
+.more summary{font-size:15px;display:flex;gap:5px}
+.more aside{position:absolute;right:0;top:calc(100% + 10px);z-index:10;background:white;border:1px solid #ccd9d5;border-radius:12px;box-shadow:0 8px 24px #10353b18;padding:6px;width:210px}
+.more a{display:block;padding:10px;border-radius:7px}
+.more a:hover,.more a:focus-visible{background:#fbf6ec}
+@media(max-width:740px){.more summary{font-size:13px}nav div{gap:6px}}
+.guide iframe{max-width:100%}

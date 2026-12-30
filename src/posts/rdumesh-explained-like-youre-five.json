@@ -1,0 +1,24 @@
+{
+  "title": "RDUMesh, Explained Like You're Five",
+  "seo": "RDUMesh Explained Like You Are Five | RDUMesh",
+  "description": "A jargon-free walkthrough of mesh radio networking, from what a radio is to how RDUMesh covers the Triangle with solar-powered repeaters.",
+  "excerpt": "Radio, tall buildings, repeaters, and a community that keeps talking when the internet goes down. No jargon, no assumptions.",
+  "author": "Magz",
+  "by": "magnus",
+  "published": "2026-05-25T19:10:40.000Z",
+  "modified": "2026-12-29T21:37:03.833Z",
+  "tags": [
+    "mesh-networking",
+    "beginners",
+    "guide"
+  ],
+  "cover": "/content/images/size/w1200/2026/05/crayon-cover-rdumesh.png",
+  "caption": "<span style=\"white-space:pre-wrap\">RDUMesh can sound complicated. And it can be, if you want it to be. But using it really is simple. </span>",
+  "alt": "Childlike crayon drawing of the American Tobacco Campus in Durham with a red biplane skywriting RDUMesh across a sunny blue sky",
+  "changes": [
+    {
+      "date": "2026-12-29T21:37:03.833Z",
+      "summary": "Updated the five steps for joining by phone."
+    }
+  ]
+}

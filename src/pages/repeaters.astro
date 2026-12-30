@@ -21,11 +21,28 @@ const discord='https://discord.gg/kKt8sjHrGF'
 <p>To retain local limits, choose <strong>Keep existing rules</strong>. Setting the default to * can reopen wildcard forwarding. Check <code>region get *</code> and <code>get flood.rule</code> after changes.</p>
 <p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade reference ↗</External> · <External href={discord}>Discord ↗</External></p>
 </article>
-</div></main></Site>
+</div>
+<article id="cascade-118">
+<h2>KeyMind Cascade 1.18.0.8 · Manual setup</h2>
+<p>For this build, use Jim’s commands below in place of the configurator’s flood filter commands. This list includes #gmrs and uses <code>region allowf *</code> to enable wildcard forwarding.</p>
+<p><strong>Rule order matters.</strong> If you entered rules out of order and filtering isn’t working, or if you’re adding a rule, Jim recommends rebuilding the complete list. Save the output of <code>get flood.rule</code> first and include any local rules you want to keep before the final catch-all drop.</p>
+<p><strong><code>del flood.rule all</code> deletes every flood rule.</strong> Run it only when replacing the list. If the table is empty, start with the Public rule.</p>
+<pre><code>set flood.rule type=grp_txt channel=public in=none stop priority=100
+set flood.rule type=grp_txt channel=#hamradio in=none stop priority=100
+set flood.rule type=grp_txt channel=#gmrs in=none stop priority=100
+set flood.rule type=grp_txt channel=#rdumesh in=none stop priority=100
+set flood.rule type=advert in=none stop priority=100
+set flood.rule type=any in=none drop priority=50
+region allowf *
+region save</code></pre>
+<p>Run <code>get flood.rule</code> to confirm the four channels and adverts have priority 100 and the drop rule comes last at priority 50. Check wildcard forwarding with <code>region get *</code>.</p>
+</article></main></Site>
 <style>
 .operators{max-width:1120px;padding-top:24px}
 h1{font-size:clamp(32px,4vw,46px);margin:6px 0}
 .help{display:grid;grid-template-columns:1fr 1fr;gap:5%;font-size:16px;margin-top:24px}
+#cascade-118{margin-top:2rem}
+#cascade-118 pre{overflow-x:auto;background:#ebf3ee;padding:1rem;border-radius:12px}
 .help h2{font-size:24px;margin:0}
 @media(max-width:740px){.help{display:block}}
 </style>

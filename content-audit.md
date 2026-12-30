@@ -2,6 +2,10 @@
 
 [Ghost sitemap](https://rdumesh.org/sitemap.xml) · 10 pages including home, 14 posts, 5 author archives and 14 tag archives. All 43 returned HTML. Public crawl only. Embedded apps, membership access, subscriber data and media completeness require separate checks.
 
+## December 29 update
+
+All 14 posts retain their original root-level slugs, including both introductory articles. The blog index lives at /blog/ under More. Author and tag paths also remain. This supersedes earlier post migration proposals below. The About RDUMesh and dated canary pages linked by posts have local copies pending review.
+
 ## Proposed navigation
 
 **Join** → choose a companion or bring one → configure → send a test → troubleshoot.  

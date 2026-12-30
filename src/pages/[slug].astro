@@ -1,0 +1,68 @@
+---
+import Site from '../Site.astro'
+import { posts, dateLabel } from '../blog'
+
+export function getStaticPaths() {
+  return posts.map(post => ({ params: { slug: post.slug }, props: { post } }))
+}
+const { post } = Astro.props
+const origin = 'https://rdumesh.org'
+const image = new URL(post.cover, origin).href
+const article = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: post.title, description: post.description, image,
+  datePublished: post.published, dateModified: post.modified,
+  mainEntityOfPage: origin + Astro.url.pathname,
+  author: { '@type': 'Person', name: post.author, url: origin + '/author/' + post.by + '/' },
+  publisher: { '@type': 'Organization', name: 'RDUMesh' }
+}
+---
+<Site seo={post.seo} description={post.description}>
+  <Fragment slot="head">
+    <meta property="og:type" content="article"/>
+    <meta property="og:title" content={post.title}/>
+    <meta property="og:image" content={image}/>
+    <script type="application/ld+json" set:html={JSON.stringify(article).replaceAll('<','\\u003c')}/>
+  </Fragment>
+  <main class="wrap guide story">
+    <a href="/blog/">← Blog</a>
+    <article>
+      <h1>{post.title}</h1>
+      <p><a href={`/author/${post.by}/`}>{post.author}</a> · <time datetime={post.published}>{dateLabel(post.published)}</time></p>
+      {post.changes?.length ? (
+        <aside class="changes" aria-label="Change log">
+          <strong>Change log</strong>
+          {post.changes.map(change => (
+            <p><time datetime={change.date}>{dateLabel(change.date)}</time> · {change.summary}</p>
+          ))}
+        </aside>
+      ) : null}
+      {post.excerpt && <p class="lead">{post.excerpt}</p>}
+      <figure>
+        <img src={post.cover} alt={post.alt}/>
+        {post.caption && <figcaption set:html={post.caption}/>}
+      </figure>
+      <div class="body" set:html={post.body}/>
+      <footer>{post.tags.map(tag => <a href={`/tag/${tag}/`}>#{tag}</a>)}</footer>
+    </article>
+  </main>
+</Site>
+<style is:global>
+.story{overflow-wrap:anywhere}
+.story h1{font-size:clamp(32px,5vw,52px)}
+.story .changes{background:#e6f3ed;border-left:4px solid #126761;border-radius:0 8px 8px 0;padding:12px 16px;margin:20px 0;font-size:15px}
+.story .changes strong{color:#126761}
+.story .changes p{margin:2px 0 0}
+.story .changes time{font-weight:600}
+.story .lead{font-size:1.2em}
+.story figure{margin:2em 0}
+.story img{display:block;max-width:100%;height:auto;margin:auto;border-radius:12px}
+.story figcaption{margin-top:10px;color:#496563;font-size:15px}
+.story .body :is(h1,h2){font-size:30px;margin:1.5em 0 .5em}
+.story table{display:block;overflow-x:auto;border-collapse:collapse;overflow-wrap:normal}
+.story :is(th,td){padding:10px;border:1px solid #ccd9d5;text-align:left}
+.story th{background:#e6f3ed}
+.story .kg-bookmark-container{display:block;border:1px solid #ccd9d5;border-radius:10px;padding:18px;text-decoration:none}
+.story .kg-bookmark-description,.story .kg-bookmark-metadata{font-size:15px;font-weight:400;margin-top:6px}
+.story footer{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px;border-top:1px solid #ccd9d5;padding-top:20px}
+</style>

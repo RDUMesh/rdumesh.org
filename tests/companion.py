@@ -16,7 +16,12 @@ with sync_playwright() as p:
     def key(label):
         return hashlib.sha256(label.encode()).hexdigest()[:32]
     channels='#test #rdumesh #raleigh #cary #apex #durham #bullcity #hamradio #2600 #emergency #chathammesh #chathamCERT #fearringtonCERT'.split()
-    assert set(re.findall(r'#\w+',t.inner_text('#channels')))==set(channels)
+    optional='#help #ncmesh #linux #repeaters #sports #movies #weather #prepper'.split()
+    def hashtags(selector):
+        return set(re.findall(r'#[\w-]+',t.inner_text(selector)))
+    assert hashtags('#optional-channels')==set(optional)
+    assert hashtags('#wardriving')=={'#wardriving'}
+    assert hashtags('#channels')==set(channels+optional+['#wardriving'])
     regions='#rdu #us-nc #us-southeast #us-east #us'.split()
     # Exact match also excludes identity, private channels, location and contacts.
     assert profile=={

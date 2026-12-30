@@ -1,0 +1,30 @@
+name: Blog article idea
+description: Suggest a story or get help preparing an article. Direct PRs are welcome.
+title: "[Blog] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ready to submit? Follow [the contribution guide](https://github.com/magnus919/rdumesh.org/blob/main/CONTRIBUTING.md) and open a pull request directly.
+        Leave out private contact details, exact host locations and photos you don't have permission to share.
+  - type: textarea
+    id: story
+    attributes:
+      label: What would you like to see covered?
+      description: Tell us the question or story and who in the community would find it useful.
+      placeholder: How do I compare reception along a wooded trail with reception in a clearing?
+    validations:
+      required: true
+  - type: dropdown
+    id: participation
+    attributes:
+      label: How would you like to participate?
+      options:
+        - I would like to write it
+        - I have notes or photos and would like help
+        - I am suggesting a topic for someone else
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What could help someone write this?
+      description: Share relevant observations, public sources, existing posts or questions for reviewers.

@@ -1,0 +1,27 @@
+---
+import Site from '../Site.astro'
+import { archives, dateLabel } from '../blog'
+
+export function getStaticPaths() {
+  return archives.map(archive => ({ params: { archive: archive.path }, props: archive }))
+}
+const { path, title, entries } = Astro.props
+---
+<Site title={title}>
+  <main class="wrap guide">
+    {path === 'blog' ? <small>RDUMesh</small> : <a href="/blog/">← All posts</a>}
+    <h1>{title}</h1>
+    {entries.map(post => (
+      <section>
+        <a href={`/author/${post.by}/`}>{post.author}</a> · <time datetime={post.published}>{dateLabel(post.published)}</time>
+        <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
+        <p>{post.excerpt || post.description}</p>
+      </section>
+    ))}
+  </main>
+</Site>
+<style>
+h2 a{color:inherit;text-decoration:none}
+h2 a:hover{text-decoration:underline}
+h2{font-size:clamp(24px,3vw,34px)}
+</style>

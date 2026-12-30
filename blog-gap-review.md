@@ -1,0 +1,33 @@
+# What to bring back from the RDUMesh blog
+
+29 December 2026 · Compared all 14 public articles in the [Ghost post sitemap](https://rdumesh.org/sitemap-posts.xml) with the local Astro pages and configurator (working tree based on 023c14d). This supplements the [URL inventory](content-audit.md). It covers article content only. Member material, static pages, media recovery and redirects need separate checks. Treat technical and policy claims as historical until reviewed.
+
+## First changes I'd make
+
+1. **Before someone picks a public name**, offer “Who can see me?” Explain what observers may relay to internet services, how a public name or advertised location can identify someone, and how message privacy differs from anonymity. Bring back the reminder to change a factory Bluetooth PIN on screenless devices. Have an operator verify current app behavior and wording.
+2. **After an unanswered test**, help the user narrow down the problem. Can a nearby person hear them directly? Can that person hear them through a repeater? If only the second fails, check forwarding along the route and firmware compatibility before suggesting another radio. Explain that the channel key determines readability and the region affects forwarding. A local scope doesn't make a channel private.
+3. **Beside the map**, add “Help check coverage.” Invite volunteers to compare reception at a wooded spot and a nearby clearing, note conditions, and share approximate results on Discord. Explain the difference between a repeater marker and a successful exchange. Link to a reviewed MeshMapper walkthrough including what location data gets uploaded.
+4. **On the host page**, show what one introduction can do. Lead with the UNC rooftop story below and invite people who know a potential host to make an introduction even if they have no site of their own.
+
+## What each post adds
+
+| Old article | What survived and what deserves space |
+|---|---|
+| [FAQ](https://rdumesh.org/faq/) | Setup basics survived. Split the rest by task. Put privacy near pairing, field measurements near the map, and antenna patterns, solar shade and observer roles under operator help. Confirm workshop recording practices before stating a policy. |
+| [Region scoping](https://rdumesh.org/meshcore-region-scoping-setup-guide/) | Import and manual settings cover the common path. Recover the primary and extended county lists behind the logo, troubleshooting by symptom, and room server guidance. The old wildcard rollout and advert hash advice differ from the current Cascade workflow. Keep historical commands out of live setup. |
+| [Device quick start](https://rdumesh.org/device-quick-start-guide/) | Bluetooth is well covered. Add optional USB desktop and standalone paths, browser and DFU help, and a repeater commissioning checklist covering admin password and public location before advertising. Reconcile the old first-flash erase condition with the new general erase instruction before reuse. |
+| [Tarheel Backhaul](https://rdumesh.org/tarheel-backhaul-how-chapel-hill-joined-the-mesh/) | Preserve the full bylined account and photos. A Triangle Mutual Aid meeting led to a twelfth-story UNC site. The author describes isolated Chapel Hill nodes gaining paths and an unexpected link west to Cane Mountain in Alamance County. Present this as an April 2026 observation, without promising current reach. |
+| [Pines and 915 MHz](https://rdumesh.org/your-pine-trees-are-not-a-conspiracy-what-we-actually-know-about-915-mhz-and-pine-needles-2/) | The map mentions trees. Use the Umstead example to explain why a nearby marker can still leave a hiker out of reach. Keep the wet-weather and canopy comparison. Recheck numerical loss estimates and distinguish the resonance hypothesis from observations. |
+| [Recommended hardware](https://rdumesh.org/recommended-hardware/) | Keep the short beginner list. Add a chooser by need, covering pocket size, replaceable antennas, phone-free use and solar builds by mounting surface. Verify current board support and connector fit before linking products. |
+| [Explained like you're five](https://rdumesh.org/rdumesh-explained-like-youre-five/) | The home page defines a repeater. Recover the illustrated sequence showing two people separated by terrain, an elevated relay at the Eastern in North Hills and alternate routes. Link from About. |
+| [Welcome](https://rdumesh.org/welcome-to-rdumesh/) | The join steps already exist. Recover everyday examples like friends at the State Fair, the distinction between buying a radio and paying monthly fees, and rooms as bulletin boards for people who check in later. Verify room availability. Avoid dated prices, organizational status claims and delivery guarantees. |
+| [Hello, Radio](https://rdumesh.org/hello-radio/) | About mentions volunteers. Add the January origin story, the relationship with Triangle Mutual Aid and why neighbors coordinate settings. Keep the founding post dated. |
+| [Channels](https://rdumesh.org/rdumesh-channels/) | All ten named channels and test etiquette survived. Restore the invitation to start a hashtag channel with friends and tell Discord so others can find it. |
+| [Repeater host FAQ](https://rdumesh.org/repeater-host-faq/) | The new host page covers most decisions. Bring back a photo of a typical installed unit for scale. Keep site-specific permission and liability wording. |
+| [Heltec V4.3 power saving](https://rdumesh.org/heltec-v43-easyskymesh-power-saving/) | Keep as a dated field note about the tradeoff between battery life and receive sensitivity. Label board revision and EasySkyMesh release. Separate idle-current arithmetic from measured runtime under traffic. |
+| [nRF52 over-the-air updates](https://rdumesh.org/ota-repeater-upgrades-on-nrf52-hardware/) | Surface before mounting a hard-to-reach repeater. Have the operator verify the update and recovery path on the bench, including bootloader compatibility and what requires physical access. Retest before publishing device steps. |
+| [Warrant canary announcement](https://rdumesh.org/warrant-canary/) | The author described a roughly monthly update intention. Preserve the announcement separately from the [dated notice](https://rdumesh.org/canary/). Ask the owner to decide continuity and responsibility before cutover. A migration must never silently refresh the date or imply a new attestation. |
+
+## Publication approach
+
+Keep the five-step front page short. Put answers in expandable sections where the question comes up. Preserve original URLs, bylines, dates, captions and contributor credits for the longer pieces, with links from the relevant page. Check the Ghost export and embedded images before retiring the originals.

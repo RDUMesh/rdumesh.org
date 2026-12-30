@@ -1,0 +1,57 @@
+<p>Welcome! This page is meant to get you up and running quickly, with critical settings where needed and sensible defaults everywhere else. </p><p>Already running MeshCore Bluetooth Companion? Skip straight to <a href="/#pair">pairing</a>. For a fresh install, follow the <a href="/#firmware">flashing guide</a>. Erasing can remove your identity and settings. Back them up and confirm you can restore them before erasing. For an upgrade, check the instructions for your exact board and firmware first.</p><p>1: Open Edge or Chrome and go to <a href="https://flasher.meshcore.io/?ref=rdumesh.org" rel="noreferrer">https://flasher.meshcore.io/</a>. Firefox won't work here.</p><p>2: Search for your device by name. If you're not sure, you can hover your mouse over the device name to see a picture. Click on the correct device.</p><figure class="kg-card kg-image-card"><img alt="A screenshot of the Meshcore Web Flasher, showing an example image of the Heltec T114" class="kg-image" height="455" loading="lazy" src="/content/images/2026/02/firefox_L7tpWqwX4p.png" width="1017"/></figure><p>3: Choose the role for your device:</p><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Purpose</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bluetooth Companion</td>
+<td>Chat</td>
+<td>The most common role. Connect the device to your phone with Bluetooth and use the mesh</td>
+</tr>
+<tr>
+<td>USB Companion</td>
+<td>Chat</td>
+<td>Connect the device to a computer over USB and use the mesh</td>
+</tr>
+<tr>
+<td>Repeater</td>
+<td>Infrastructure</td>
+<td>Repeat messages to expand the mesh</td>
+</tr>
+<tr>
+<td>Room</td>
+<td>Persistent messages</td>
+<td>Post messages that others can read later. Skip this for now</td>
+</tr>
+<tr>
+<td>Ripple GUI / MeshOS</td>
+<td>Chat</td>
+<td>Use the mesh without a phone or computer</td>
+</tr>
+</tbody>
+</table>
+<p>4: Click "Enter DFU Mode" if it is displayed.</p><div class="kg-card kg-callout-card kg-callout-card-blue"><div class="kg-callout-emoji">💡</div><div class="kg-callout-text">The first time you see a popup that says <i><em class="italic" style="white-space: pre-wrap;">"flasher.meshcore.uk wants to connect to a serial port"</em></i>, connect your device to your computer with a USB-C cable. Choose the new device that appears.</div></div><p>5. For a fresh Bluetooth Companion install, select <strong>Erase Device</strong> or <strong>Erase Flash</strong> after checking your backup. Wait for it to finish.</p><p>6: When this has finished, click "Flash!"</p><p>7: Select follow-up instructions based on your device role</p><details class="kg-card kg-toggle-card">
+<summary class="kg-toggle-heading">
+<span style="white-space: pre-wrap;">Bluetooth Companion</span>
+</summary>
+<div class="kg-toggle-content"><p><span style="white-space: pre-wrap;">1: Download </span><a href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android&amp;ref=rdumesh.org" rel="noreferrer"><span style="white-space: pre-wrap;">Meshcore for Android</span></a><span style="white-space: pre-wrap;"> or </span><a href="https://apps.apple.com/gb/app/meshcore/id6742354151?ref=rdumesh.org" rel="noreferrer"><span style="white-space: pre-wrap;">iOS</span></a></p><p><span style="white-space: pre-wrap;">2: Open the Meshcore app and tap "Connect"</span></p><p><span style="white-space: pre-wrap;">3: Select your device from the list</span></p><p>4. Use the PIN on the screen. On a screenless radio, try the current PIN or the factory default <code>123456</code> if unchanged. Importing settings leaves the PIN alone.</p><p><span style="white-space: pre-wrap;">5: Tap the gear icon to open your device settings</span></p><p><span style="white-space: pre-wrap;">6: Tap Name and enter the name you want others to see on the mesh</span></p><p>7. On your phone, <a href="/#configure">import the RDUMesh configuration</a> with all three sections selected. Then set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong> and <strong>Default Region Scope</strong> to <strong>rdu</strong>. For existing channels, including Public, choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages.</p><p><span style="white-space: pre-wrap;">8: If your device doesn't have a display, tap Bluetooth Settings and change the default PIN to something else that you will remember. </span></p><p>9. Send <code>/test</code> in <strong>#test</strong>. MeshOMatic usually replies within a minute. <a href="/#test">No reply?</a></p></div>
+</details><details class="kg-card kg-toggle-card">
+<summary class="kg-toggle-heading">
+<span style="white-space: pre-wrap;">USB Companion</span>
+</summary>
+<div class="kg-toggle-content"><p><span style="white-space: pre-wrap;">1: Go to the </span><a href="https://app.meshcore.nz/?ref=rdumesh.org" rel="noreferrer"><span style="white-space: pre-wrap;">Meshcore Web Client</span></a></p><p><span style="white-space: pre-wrap;">2: Click "Connect" and select USB at the bottom of the screen</span></p><p><span style="white-space: pre-wrap;">3: Click "Scan" and select your device</span></p><p><span style="white-space: pre-wrap;">4: Tap the gear icon to open your device settings</span></p><p><span style="white-space: pre-wrap;">5: Tap Name and enter the name you want others to see on the mesh</span></p><p><span style="white-space: pre-wrap;">6: In Radio Settings, tap Choose Preset, and select "</span><b><strong style="white-space: pre-wrap;">USA/Canada (Recommended)</strong></b><span style="white-space: pre-wrap;">", then tap the check mark in the top right. Don't change anything from this preset.</span></p><p>7. Check the <a href="/#regions">local scope</a> for your channel. Send <code>/test</code> in <strong>#test</strong>. MeshOMatic usually replies within a minute. <a href="/#test">No reply?</a></p></div>
+</details><details class="kg-card kg-toggle-card">
+<summary class="kg-toggle-heading">
+<span style="white-space: pre-wrap;">Repeater</span>
+</summary>
+<div class="kg-toggle-content"><p><span style="white-space: pre-wrap;">1: Click "Configure via USB"</span></p><p><span style="white-space: pre-wrap;">2: In the popup, click "Connect"</span></p><p><span style="white-space: pre-wrap;">3: In "Name", give your repeater the name you want displayed on the mesh </span></p><p><span style="white-space: pre-wrap;">4: In "New Admin Password", enter a secure admin password that you can remember</span></p><p><span style="white-space: pre-wrap;">5: Next to latitude and longitude, click the map icon.</span></p><p><span style="white-space: pre-wrap;">6: Find your repeater location on the map.</span></p><p><span style="white-space: pre-wrap;">7: Click the area that you want to show as your repeater's location. This will be visible, so for security reasons you can pick a slightly different location, but please keep it within a couple hundred feet (some of our tools depend on having a reasonably accurate location for repeaters).</span></p><p><span style="white-space: pre-wrap;">8: In Radio Settings, tap Choose Preset, and select "</span><b><strong style="white-space: pre-wrap;">USA/Canada (Recommended)</strong></b><span style="white-space: pre-wrap;">", then tap the check mark in the top right. Don't change anything from this preset.</span></p><p>9. Before advertising, follow the <a href="/repeaters/">repeater guide</a> for your firmware. Check your regions, path hash, flood rules and advert intervals.</p><p>10. Read the settings back, send an advert and test the repeater before mounting it.</p></div>
+</details><details class="kg-card kg-toggle-card">
+<summary class="kg-toggle-heading">
+<span style="white-space: pre-wrap;">Standalone (Ripple GUI)</span>
+</summary>
+<div class="kg-toggle-content"><p><span style="white-space: pre-wrap;">1: Complete the UI tutorial</span></p><p><span style="white-space: pre-wrap;">2: For your new network, select "MeshCore"</span></p><p><span style="white-space: pre-wrap;">3: Select "</span><b><strong style="white-space: pre-wrap;">USA/Canada (Recommended)</strong></b><span style="white-space: pre-wrap;">"</span></p><p><span style="white-space: pre-wrap;">4: Give this network profile a name, or just leave it as the default.</span></p><p><span style="white-space: pre-wrap;">5: Enter the settings for your network profile</span></p><p><span style="white-space: pre-wrap;">6: Under "Identity", enter the name you want others to see on the mesh</span></p><p>7. Send <code>/test</code> in <strong>#test</strong>. MeshOMatic usually replies within a minute. <a href="/#test">No reply?</a></p></div>
+</details>

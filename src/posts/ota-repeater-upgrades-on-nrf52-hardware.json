@@ -1,0 +1,20 @@
+{
+  "title": "OTA Repeater Upgrades on NRF52 Hardware",
+  "seo": "How to Upgrade Mesh Repeaters Over-the-Air (OTA) | RDUMesh",
+  "description": "Sometimes you have a repeater in a hard to reach spot. Maybe you don't want to pull hardware down, open it up, and connect to computer. Or perhaps you just want to be stealthy about your upgrades for one reason or another...",
+  "excerpt": "Sometimes you have a repeater in a hard to reach spot. Maybe you don't want to pull hardware down, open it up, and connect to computer. Or perhaps you just want to be stealthy about your upgrades for one reason or another...",
+  "author": "Chris Perelstein",
+  "by": "chris",
+  "published": "2026-02-17T13:00:43.000Z",
+  "modified": "2026-02-17T13:00:43.000Z",
+  "tags": [
+    "repeater",
+    "guide",
+    "firmware",
+    "nrf52",
+    "ota"
+  ],
+  "cover": "/content/images/size/w1200/2026/02/image0.jpeg",
+  "caption": "<span style=\"white-space:pre-wrap\">Updating your repeater firmware over the air can be scary. But it doesn't have to be.</span>",
+  "alt": "Image of a repeater sited on the rooftop of a sky scraper adjacent to an aircraft warning light."
+}
