@@ -53,4 +53,6 @@ for path in pages:
         for county in counties:
             seats = [a['name'] for a in areas if a.get('containedInPlace') == county]
             assert len(seats) == 1, county
-print(f'Checked social metadata on {len(pages)} pages and 16 county seats')
+        baseline = json.loads(Path('tests/geography.json').read_text())
+        assert {item['containedInPlace']['name'].split(' County,')[0]: item['name'].split(',')[0]
+                for item in areas if 'containedInPlace' in item} == baseline
