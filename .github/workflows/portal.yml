@@ -34,6 +34,7 @@ jobs:
           python3 tests/blog.py --live
           python3 tests/metadata.py
           sha256sum -c tests/phone.sha256
+      - run: bash tests/candidate.sh
       - name: Package static output and publish
         env:
           GH_TOKEN: ${{ github.token }}

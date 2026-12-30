@@ -1,10 +1,21 @@
 ---
 import Site from '../Site.astro'
 import External from '../External.astro'
-const discord='https://discord.gg/kKt8sjHrGF'
+import {resources} from '../network.js'
+const {discord}=resources
 import { Image } from 'astro:assets'
 import neighbors from '../neighbors.png'
-const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
+import {onboarding, getPlan, listChannels, profiles, radio, regions, starters} from '../network.js'
+const {map}=resources
+const steps = Object.fromEntries(['fresh','meshcore'].flatMap(current =>
+  getPlan({current}).steps.map(({id,text}) => [id,text])))
+const phone = listChannels({kind:'phone'})
+const group = (rows) => Array.from(new Set(rows.map(row => row.group))).map(label => ({
+  label, text:rows.filter(row => row.group===label).map(row => [row.name,row.note].filter(Boolean).join(' ')).join(' · ')
+}))
+const emergency=phone.find(row=>row.name==='#emergency')
+const [automated]=listChannels({kind:'automated'})
+const scope=profiles.phone.channelScope
 ---
 <Site seo="RDUMesh | MeshCore for Raleigh, Durham & Chapel Hill">
 <main>
@@ -23,44 +34,43 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <article id="firmware">
 <small>01 · Computer</small>
 <h3>Flash your radio</h3>
-<p>Attach the antenna and connect your 915 MHz radio with a USB data cable. Open the flasher in Chrome or Edge on a computer.</p>
-<External class="button" href="https://flasher.rdumesh.org/">Open RDUMesh Flasher ↗</External>
-<p>Choose <strong>Companion</strong>, your exact board and the <strong>MeshCore</strong> build. Follow the prompts for your radio.</p>
-<p>Back up your identity and settings first. Switching from Meshtastic? Use the clean install instructions. Erasing clears your data.</p>
+<p>{steps.connect}</p>
+<External class="button" href={resources.flasher}>Open RDUMesh Flasher ↗</External>
+<p>{steps.choose}</p>
+<p>{steps.backup}</p>
 </article>
 <article id="pair">
 <small>02 · Phone</small>
 <h3>Pair in MeshCore</h3>
-<p>Get MeshCore for <External href="https://apps.apple.com/us/app/meshcore/id6742354151">iPhone ↗</External> or <External href="https://play.google.com/store/apps/details?id=com.liamcottle.meshcore.android">Android ↗</External>.</p>
-<p>Turn on Bluetooth. In the app, tap <strong>Connect</strong> and look for <strong>RDUMesh-</strong> followed by your radio’s name.</p>
+<p>Get MeshCore for <External href={resources.ios}>iPhone ↗</External> or <External href={resources.android}>Android ↗</External>.</p>
+<p>{steps.pair}</p>
 <p>Enter the PIN on the radio’s screen. For a screenless radio, try <code>123456</code> unless you’ve set another PIN.</p>
 <p>Choose a public name if asked. A fresh RDUMesh install already has the local settings and starter channels.</p>
 </article>
 <article id="test">
 <small>03 · First message</small>
 <h3>Say hello on #test</h3>
-<p>In MeshCore, open <strong>Channels → #test</strong> and send:</p>
-<blockquote><code>/test</code></blockquote>
-<p>Watch for a reply from the <External href="https://meshomatic.net/">MeshOMatic ↗</External> bot within a minute. Then introduce yourself in <strong>#rdumesh</strong>.</p>
+<p>{steps.test}:</p>
+<blockquote><code>{onboarding.command}</code></blockquote>
+<p>Watch for a reply from the <External href={resources.bot}>MeshOMatic ↗</External> bot within a minute. Then introduce yourself in <strong>#rdumesh</strong>.</p>
 <details id="quiet"><summary>No reply?</summary>
-<p>Try a window or a spot outside. Saved channels can replace the starter list. If #test is missing, add it as a hashtag channel. <External href={discord}>Ask for a radio check ↗</External></p></details>
+<p>{onboarding.quiet} <External href={discord}>Ask for a radio check ↗</External></p></details>
 </article>
 </div>
 <details><summary>Need a radio? Check these options</summary>
-<p id="radio"><External href="https://muzi.works/products/seeed-studio-sensecap-meshtracker-x1">SenseCAP MeshTracker X1 ↗</External><br/>Card-sized with USB-C charging. Muzi Works lists it with Meshtastic.</p>
-<p><External href="https://www.amazon.com/Meshtastic-Assembly-Ultra-Low-Bluetooth-Compatible/dp/B0H39MX8MP/">Mesh Node T096 ↗</External><br/>Look for the assembled kit with a case and 3,000 mAh battery on Amazon.</p>
-<p>Before buying, check that the exact model supports US 915 MHz and <strong>MeshCore Bluetooth Companion</strong> firmware.</p>
+{onboarding.buying.map((radio,i)=><p id={i===0?'radio':undefined}><External href={radio.url}>{radio.name} ↗</External><br/>{radio.note}</p>)}
+<p>{onboarding.check}</p>
 </details>
 <details><summary>Already have MeshCore? Set up from your phone</summary>
 <div id="configure"><p>Skip flashing. <a href="#pair">Pair in MeshCore</a> using your radio’s existing Bluetooth name. If you already have RDUMesh settings, go straight to <a href="#test">#test</a>.</p>
-<p>On your phone, download the US radio preset, 13 hashtag channels and five regions in one file.</p>
+<p>On your phone, download the US radio preset, {phone.length} hashtag channels and {regions.length} regions in one file.</p>
 <a class="button" href="/rdumesh-companion.json" download>Download RDUMesh config</a>
 <ol>
-<li>In MeshCore, open <strong>Settings → Extra Tools → Import Config</strong>. Select the file and import all three sections.</li>
-<li>After import, open Settings. Set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong> and <strong>Default Region Scope</strong> to <strong>rdu</strong>.</li>
+<li>{steps.phone}</li>
+<li>{steps.manual}</li>
 </ol>
 <details><summary>Already have channels?</summary>
-<p>New channels use <strong>rdu</strong>. For existing channels, including Public, open each channel and choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages.</p></details>
+<p>New channels use <strong>{scope}</strong>. For existing channels, including Public, open each channel and choose <strong>⋮ → Set Region Scope → {scope}</strong> for local messages.</p></details>
 <p>Now <a href="#test">send your first message</a>.</p></div>
 </details>
 </section>
@@ -70,48 +80,32 @@ const map='https://map.meshcore.dev/?zoom=11&lat=35.8618&lon=-78.8063'
 <h2>Radio settings</h2>
 <p>The RDUMesh flasher and phone import both use this US preset. <External href={discord}>Ask a local operator ↗</External> if you’re unsure.</p>
 <dl>
-<dt>Frequency</dt><dd>910.525 MHz</dd>
-<dt>Bandwidth</dt><dd>62.5 kHz</dd>
-<dt>Spreading factor</dt><dd>7</dd>
-<dt>Coding rate</dt><dd>5 (4/5)</dd>
+<dt>Frequency</dt><dd>{radio.frequencyHz/1e6} MHz</dd>
+<dt>Bandwidth</dt><dd>{radio.bandwidthHz/1000} kHz</dd>
+<dt>Spreading factor</dt><dd>{radio.spreadingFactor}</dd>
+<dt>Coding rate</dt><dd>{radio.codingRateDenominator} (4/{radio.codingRateDenominator})</dd>
 </dl>
 <h3 id="regions">Region scopes</h3>
-<p>RDUMesh Companion firmware sets <strong>us-nc</strong> and a <strong>2-byte</strong> path hash at startup. The phone import uses <strong>rdu</strong> for Triangle channels. To add regions manually, open Settings → Default Region Scope and tap + for each name below. To change a channel’s reach, open it and choose ⋮ → Set Region Scope.</p>
+<p>RDUMesh Companion firmware sets <strong>{profiles.companion.scope}</strong> and a <strong>{profiles.companion.pathBytes}-byte</strong> path hash at startup. The phone import uses <strong>{scope}</strong> for Triangle channels. To add regions manually, open Settings → Default Region Scope and tap + for each name below. To change a channel’s reach, open it and choose ⋮ → Set Region Scope.</p>
 <dl>
-<dt><code>rdu</code></dt><dd>Triangle / RDUMesh</dd>
-<dt><code>us-nc</code></dt><dd>North Carolina</dd>
-<dt><code>us-southeast</code></dt><dd>Southeastern US</dd>
-<dt><code>us-east</code></dt><dd>Eastern US</dd>
-<dt><code>us</code></dt><dd>United States</dd>
+{regions.map(region=><><dt><code>{region.id}</code></dt><dd>{region.label}</dd></>)}
 </dl>
 <p id="repeater"><a href="/repeaters/">Repeater setup and filtering →</a></p>
 </article>
 <article id="channels">
 <small>On the mesh</small>
 <h2>Channels</h2>
-<p>Fresh RDUMesh installs include Public, #test and #rdumesh. The <a href="#configure">optional phone import</a> includes all 13 hashtag channels below. Keep personal details off public channels.</p>
+<p>Fresh RDUMesh installs include {new Intl.ListFormat('en',{style:'long'}).format(starters)}. The <a href="#configure">optional phone import</a> includes all {phone.length} hashtag channels below. Keep personal details off public channels.</p>
 <dl>
-<dt>Radio checks</dt><dd>#test</dd>
-<dt>Network talk</dt><dd>#rdumesh</dd>
-<dt>Raleigh &amp; Wake</dt><dd>#raleigh · #cary · #apex</dd>
-<dt>Durham</dt><dd>#durham · #bullcity</dd>
-<dt>Chatham County</dt><dd>#chathammesh</dd>
-<dt>Technology &amp; radio</dt><dd>#hamradio · #2600</dd>
-<dt>Community Emergency Response Teams</dt>
-<dd>#chathamCERT for Chatham County CERT volunteers</dd>
-<dd>#fearringtonCERT for Fearrington CERT volunteers</dd>
+{group(phone.filter(row=>row!==emergency)).map(row=><><dt>{row.label}</dt><dd>{row.text}</dd></>)}
 </dl>
-<p><strong>#emergency is for real emergencies only.</strong> No testing or chatting. Use <a href="#test">#test</a> for radio checks.</p>
+<p><strong>{emergency.name}</strong> {emergency.note} Use <a href="#test">#test</a> for radio checks.</p>
 <h3>Optional channels</h3>
 <p>Add these hashtag channels individually in the app.</p>
 <dl id="optional-channels">
-<dt>Getting started</dt><dd>#help for setup questions</dd>
-<dt>North Carolina</dt><dd>#ncmesh for statewide conversation</dd>
-<dt>Technology &amp; radio</dt><dd>#linux · #repeaters</dd>
-<dt>Social &amp; hobbies</dt><dd>#sports · #movies</dd>
-<dt>Weather &amp; preparedness</dt><dd>#weather · #prepper</dd>
+{group(listChannels({kind:'optional'})).map(row=><><dt>{row.label}</dt><dd>{row.text}</dd></>)}
 </dl>
-<p id="wardriving"><strong>What’s #wardriving?</strong> Traveling nodes use it to automatically discover where the mesh has coverage at ground level. It’s for automated traffic only. There’s no need to follow it.</p>
+<p id="wardriving"><strong>What’s {automated.name}?</strong> {automated.note}</p>
 </article>
 </section>
 <div class="band"><section class="wrap" id="map">

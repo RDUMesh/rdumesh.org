@@ -1,0 +1,23 @@
+name: Portal candidate
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: |
+          python3 sync_catalog.py --verify-source
+          npm ci
+          PUBLIC_RDUMESH_LIVE=true npm run build
+          python3 -m pip install beautifulsoup4
+          python3 tests/blog.py --live
+          python3 tests/metadata.py
+          sha256sum -c tests/phone.sha256
+          bash tests/candidate.sh

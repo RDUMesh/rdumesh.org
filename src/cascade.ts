@@ -1,5 +1,6 @@
 // Only fixed queries and validated, reviewed settings reach the serial console.
-export const regionNames=['us','us-east','us-southeast','us-nc','rdu']
+import network from '../catalog/network.json'
+export const regionNames=network.regions.map(region=>region.id).reverse()
 export function available(){return 'serial' in navigator}
 type Report=(s:string)=>void
 type Query=(command:string, pattern:RegExp)=>Promise<string>

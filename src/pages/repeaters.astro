@@ -2,7 +2,8 @@
 import Configurator from "../Configurator.astro"
 import Site from '../Site.astro'
 import External from '../External.astro'
-const discord='https://discord.gg/kKt8sjHrGF'
+import {resources} from '../network.js'
+const {discord}=resources
 ---
 <Site description="Set up a MeshCore repeater for RDUMesh with local radio settings, region scopes and filtering for the Triangle." title="Repeater setup">
 <main class="wrap guide operators">
