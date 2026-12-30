@@ -20,3 +20,10 @@ The December 29 import is a static snapshot. Reconcile any subsequent Ghost edit
 
 - Preview builds default to noindex. Run npm run build and python3 tests/blog.py (requires beautifulsoup4).
 - For rdumesh.org only, run PUBLIC_RDUMESH_LIVE=true npm run build and python3 tests/blog.py --live. Keep this output off the preview domain. Check the deployed robots directives, canonical URLs and sitemap after switching. The preview compose file still routes only the preview host.
+
+## Production image
+
+Each push to main builds the live portal, checks the archive and indexing,
+then publishes ghcr.io/rdumesh/portal:latest from dist alone. The OCI revision
+label identifies the source commit. The workflow deletes untagged portal versions
+and needs package admin rights for cleanup. Dispatch on main to rebuild.
