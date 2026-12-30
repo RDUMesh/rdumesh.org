@@ -5,6 +5,8 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_WEBMCP: "true"
     steps:
       - uses: actions/checkout@v4
         with:

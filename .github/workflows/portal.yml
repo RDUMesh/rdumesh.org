@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 15
     env:
       IMAGE: ghcr.io/rdumesh/portal:latest
+      PUBLIC_WEBMCP: "true"
     steps:
       - uses: actions/checkout@v4
         with:
