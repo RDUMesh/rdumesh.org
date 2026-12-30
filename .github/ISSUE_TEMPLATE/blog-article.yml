@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ready to submit? Follow [the contribution guide](https://github.com/magnus919/rdumesh.org/blob/main/CONTRIBUTING.md) and open a pull request directly.
+        Ready to submit? Follow [the contribution guide](https://github.com/RDUMesh/rdumesh.org/blob/main/CONTRIBUTING.md) and open a pull request directly.
         Leave out private contact details, exact host locations and photos you don't have permission to share.
   - type: textarea
     id: story
