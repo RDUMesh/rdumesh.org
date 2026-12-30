@@ -33,7 +33,7 @@ def verify(base, manifest, origin):
     text = fetch('llms.txt', 'text/plain')
     for url in (doc['guide'], doc['capabilities']):
         assert url in home and url in text, url
-    for url in (peer, peer+'data/v1/manifest.json', doc['data']):
+    for url in (peer, peer+'agents/', peer+'data/v1/manifest.json', doc['data']):
         assert url in guide and url in text
     assert doc['guide'] in guide
     sitemap = ET.fromstring(fetch('sitemap.xml', 'application/xml text/xml'))
