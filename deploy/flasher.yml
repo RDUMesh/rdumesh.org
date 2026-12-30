@@ -1,0 +1,13 @@
+http:
+  routers:
+    flasher:
+      rule: Host(`flasher.rdumesh.org`)
+      entryPoints: [websecure]
+      service: flasher
+      tls:
+        certResolver: le
+  services:
+    flasher:
+      loadBalancer:
+        servers:
+          - url: http://flasher:80

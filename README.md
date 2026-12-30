@@ -27,3 +27,23 @@ Each push to main builds the live portal, checks the archive and indexing,
 then publishes ghcr.io/rdumesh/portal:latest from dist alone. The OCI revision
 label identifies the source commit. The workflow deletes untagged portal versions
 and needs package admin rights for cleanup. Dispatch on main to rebuild.
+
+### Yonderway
+
+The flasher and portal share one Compose project and Traefik. Compare
+deploy/yonderway.yaml with the installed compose.yaml before applying changes.
+Keep flasher.yml and portal.yml in routes/ beside compose.yaml and both scripts
+beside that directory. Pull the image before starting portal. Start Traefik
+with the directory provider. Preserve the existing certificates volume.
+
+Run enable-tls.sh every minute during cutover. It enables HTTP challenge
+issuance once both names resolve to the VPS. Preserve the resulting routes
+file on subsequent installs. Check trusted HTTPS on both names after DNS
+propagates and inspect Traefik logs for issuance errors. If needed after
+propagation, restart Traefik to retry issuance (briefly affects both sites).
+
+Run update-portal.sh every five minutes. Use --verify to force a preflight.
+It compares candidate content with the local Traefik response, skipping
+certificate validation on loopback so staging works before DNS. A failed
+switch restores the previous image. Revert a bad change on main to republish.
+Host scripts and routing changes require separate installation.

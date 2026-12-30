@@ -1,0 +1,24 @@
+http:
+  routers:
+    portal:
+      rule: Host(`rdumesh.org`)
+      entryPoints: [websecure]
+      service: portal
+      tls: {}
+    portal-www:
+      rule: Host(`www.rdumesh.org`)
+      entryPoints: [websecure]
+      middlewares: [canonical]
+      service: portal
+      tls: {}
+  middlewares:
+    canonical:
+      redirectRegex:
+        regex: '^https://www[.]rdumesh[.]org/(.*)'
+        replacement: 'https://rdumesh.org/${1}'
+        permanent: true
+  services:
+    portal:
+      loadBalancer:
+        servers:
+          - url: http://portal:80
