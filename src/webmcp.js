@@ -3,11 +3,27 @@ export const manager = () => window.toolManager ?? navigator.modelContext
 export const field = (description, values) => ({
   type:'string', description, minLength:1, maxLength:100, ...(values ? {enum:values} : {})
 })
-export function register(tools, revision, source) {
+export function describe(records) {
+  const names = new Set()
+  return records.map(({name,description,properties={},required=[],effect,example}) => {
+    if (!/^[a-z][a-z_0-9]*$/.test(name) || names.has(name) || !description ||
+        !['read','selection'].includes(effect) || !example)
+      throw Error('Invalid or duplicate tool '+name)
+    names.add(name)
+    return {name,description,effect,example,
+      inputSchema:{type:'object',properties,required,additionalProperties:false}}
+  })
+}
+
+export function register(tools, handlers, revision, source) {
+  if (Object.keys(handlers).length !== tools.length ||
+      tools.some(t=>!Object.hasOwn(handlers,t.name) || typeof handlers[t.name] !== 'function'))
+    throw Error('Tool handlers and descriptors disagree')
   const api = manager()
   if (!api?.registerTool || !revision) return
-  const ready = Promise.all(tools.map(async ({name,description,properties={},required=[],run}) => {
-    const inputSchema = {type:'object',properties,required,additionalProperties:false}
+  const ready = Promise.all(tools.map(async ({name,description,inputSchema}) => {
+    const {properties,required} = inputSchema
+    const run = handlers[name]
     const execute = async (input={}) => {
       const info = {revision,source}
       if (!input || typeof input!=='object' || Array.isArray(input) ||
