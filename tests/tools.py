@@ -11,6 +11,14 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:print('Browser error',e))
     page.goto(base+'/')
     page.wait_for_function('navigator.modelContextTesting?.listTools().length===4',timeout=10000)
+    role="portal"
+    info = page.request.get(base+'/agents/capabilities.json').json()
+    context = next(c for c in info['contexts'] if c['role']==role)
+    native = page.evaluate('navigator.modelContextTesting.listTools()')
+    for tool in native:
+        tool['inputSchema'] = json.loads(tool['inputSchema'])
+    expected = [{k:t[k] for k in ('name','description','inputSchema')} for t in context['tools']]
+    assert sorted(native,key=lambda t:t['name']) == sorted(expected,key=lambda t:t['name'])
     data = lambda path: page.request.get(base+'/data/v1/'+path+'.json').json()
     manifest = data('manifest')
     def call(name,**args):

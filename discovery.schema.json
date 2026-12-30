@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "site",
+    "origin",
+    "peer",
+    "guide",
+    "capabilities",
+    "data",
+    "siteRevision",
+    "catalogRevision",
+    "enabled",
+    "availability",
+    "safety",
+    "experimentalAlias",
+    "contexts"
+  ],
+  "properties": {
+    "format": {
+      "const": "RDUMesh discovery"
+    },
+    "version": {
+      "const": 1
+    },
+    "site": {
+      "enum": [
+        "portal",
+        "flasher"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "contexts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "launch",
+          "tools"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "portal",
+              "companion",
+              "repeater"
+            ]
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/tool"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "description",
+        "effect",
+        "example",
+        "inputSchema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "enum": [
+            "read",
+            "selection"
+          ]
+        },
+        "example": {
+          "type": "object"
+        },
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "properties",
+            "required",
+            "type",
+            "additionalProperties"
+          ],
+          "properties": {
+            "type": {
+              "const": "object"
+            },
+            "additionalProperties": {
+              "const": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

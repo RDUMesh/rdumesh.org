@@ -19,6 +19,8 @@ const discord=resources.discord
 <meta charset="utf-8"/><meta name="rdumesh-catalog" content={lock.revision}/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="robots" content={import.meta.env.PUBLIC_RDUMESH_LIVE === 'true' ? 'max-image-preview:large' : 'noindex,nofollow'}/>
 <link rel="canonical" href={canonical}/>
+<link rel="help" href={resources.portal+"agents/"}/>
+<link rel="describedby" type="application/json" href={resources.portal+"agents/capabilities.json"}/>
 <meta name="description" content={description}/>
 <meta property="og:locale" content="en_US"/>
 <meta property="og:type" content={post ? 'article' : 'website'}/>
@@ -57,4 +59,4 @@ const discord=resources.discord
     manager().waitForToolsUntil?.(ready)
   }
 </script>
-<slot /></body></html>
+<slot /><footer class="wrap"><a href="/agents/">Agent guide</a></footer></body></html>

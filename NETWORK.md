@@ -14,3 +14,9 @@ The public import uses kHz for frequency and Hz for bandwidth. Scope and hash de
 Public entry point [v1 manifest](https://rdumesh.org/data/v1/manifest.json). Component digests cover the normalized source snapshot. File hashes cover the served bytes. Check the revision before combining client responses. Run python3 sync_catalog.py --update to propose a manual refresh. Verify against the release with --verify-source.
 
 WebMCP is progressive. Set PUBLIC_WEBMCP to false in the production workflow and republish to disable registration. The four portal tools only read bundled public data. No serial, location or personal data is requested. python3 tests/tools.py https://rdumesh.org exercises the native trial in Playwright 1.61 Chromium. The evolving ToolManager interface has a separate adapter path.
+
+### Agent discovery
+
+Edit the descriptors alongside the handlers. Describe each tool’s effect and provide an example. Keep the browser adapter and guide on the same input schema. The build writes agents/, llms.txt and an experimental RDUMesh alias at /.well-known/webmcp. Use PUBLIC_WEBMCP_ALIAS=false to retire only the alias. PUBLIC_WEBMCP=false removes active tools from discovery. Use the same environment for the complete build.
+
+Run node test-discovery.mjs and use check_discovery.py against the candidate nginx URL with jsonschema installed. The native browser test compares name, description and full input schema per context. Review independent effect assertions when adding actions. Coordinate discovery.schema.json changes across both sites and the network-data monitor.

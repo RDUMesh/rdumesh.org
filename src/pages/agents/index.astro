@@ -1,0 +1,9 @@
+---
+import Site from '../../Site.astro'
+import {build} from '../../../capabilities.mjs'
+import {guide} from '../../../discovery.mjs'
+const info = build(import.meta.env.PUBLIC_WEBMCP === 'true', import.meta.env.PUBLIC_WEBMCP_ALIAS !== 'false')
+---
+<Site title="Agent guide" description={info.purpose}>
+  <Fragment set:html={guide(info)} />
+</Site>
