@@ -2,7 +2,7 @@
 import Configurator from "../Configurator.astro"
 import Site from '../Site.astro'
 import External from '../External.astro'
-import {resources} from '../network.js'
+import {resources,unscopedText} from '../network.js'
 const {discord}=resources
 ---
 <Site description="Set up a MeshCore repeater for RDUMesh with local radio settings, region scopes and filtering for the Triangle." title="Repeater setup">
@@ -18,7 +18,7 @@ const {discord}=resources
 </article>
 <article id="filters">
 <h2>How filtering works</h2>
-<p>The Eastern and Kildare proposal replaces every rule. It allows unscoped group text on Public, #hamradio and #rdumesh, plus unscoped adverts at priority 200. Other unscoped floods are dropped.</p>
+<p>The Eastern and Kildare proposal replaces every rule. It allows unscoped group text on {unscopedText}, plus unscoped adverts at priority 200. Other unscoped floods are dropped.</p>
 <p>To retain local limits, choose <strong>Keep existing rules</strong>. Setting the default to * can reopen wildcard forwarding. Check <code>region get *</code> and <code>get flood.rule</code> after changes.</p>
 <p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade reference ↗</External> · <External href={discord}>Discord ↗</External></p>
 </article>

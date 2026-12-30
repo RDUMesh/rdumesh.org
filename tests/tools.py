@@ -30,6 +30,9 @@ with sync_playwright() as pw:
     for current,order in data('onboarding')['routes'].items():
         plan=call('get_onboarding_plan',current=current,platform='ios')
         assert [s['id'] for s in plan['steps']]==order
+        text=page.text_content('#join')
+        for step in plan['steps']:
+            assert step['text'] in text,step['id']
         if current in ('unknown','unsupported'):
             assert order==['check']
         if current=='meshcore':

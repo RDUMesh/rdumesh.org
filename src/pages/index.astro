@@ -34,10 +34,10 @@ const scope=profiles.phone.channelScope
 <article id="firmware">
 <small>01 · Computer</small>
 <h3>Flash your radio</h3>
+<p>{steps.backup}</p>
 <p>{steps.connect}</p>
 <External class="button" href={resources.flasher}>Open RDUMesh Flasher ↗</External>
 <p>{steps.choose}</p>
-<p>{steps.backup}</p>
 </article>
 <article id="pair">
 <small>02 · Phone</small>
@@ -45,14 +45,14 @@ const scope=profiles.phone.channelScope
 <p>Get MeshCore for <External href={resources.ios}>iPhone ↗</External> or <External href={resources.android}>Android ↗</External>.</p>
 <p>{steps.pair}</p>
 <p>Enter the PIN on the radio’s screen. For a screenless radio, try <code>123456</code> unless you’ve set another PIN.</p>
-<p>Choose a public name if asked. A fresh RDUMesh install already has the local settings and starter channels.</p>
+<p>{steps.identity}</p>
 </article>
 <article id="test">
 <small>03 · First message</small>
 <h3>Say hello on #test</h3>
 <p>{steps.test}:</p>
 <blockquote><code>{onboarding.command}</code></blockquote>
-<p>Watch for a reply from the <External href={resources.bot}>MeshOMatic ↗</External> bot within a minute. Then introduce yourself in <strong>#rdumesh</strong>.</p>
+<p>{steps.confirm} <External href={resources.bot}>About MeshOMatic ↗</External></p>
 <details id="quiet"><summary>No reply?</summary>
 <p>{onboarding.quiet} <External href={discord}>Ask for a radio check ↗</External></p></details>
 </article>
@@ -62,7 +62,7 @@ const scope=profiles.phone.channelScope
 <p>{onboarding.check}</p>
 </details>
 <details><summary>Already have MeshCore? Set up from your phone</summary>
-<div id="configure"><p>Skip flashing. <a href="#pair">Pair in MeshCore</a> using your radio’s existing Bluetooth name. If you already have RDUMesh settings, go straight to <a href="#test">#test</a>.</p>
+<div id="configure"><p>{steps.existing} <a href="#pair">Pairing instructions</a>. If you already have RDUMesh settings, go straight to <a href="#test">#test</a>.</p>
 <p>On your phone, download the US radio preset, {phone.length} hashtag channels and {regions.length} regions in one file.</p>
 <a class="button" href="/rdumesh-companion.json" download>Download RDUMesh config</a>
 <ol>
@@ -70,7 +70,7 @@ const scope=profiles.phone.channelScope
 <li>{steps.manual}</li>
 </ol>
 <details><summary>Already have channels?</summary>
-<p>New channels use <strong>{scope}</strong>. For existing channels, including Public, open each channel and choose <strong>⋮ → Set Region Scope → {scope}</strong> for local messages.</p></details>
+<p>{steps.saved}</p></details>
 <p>Now <a href="#test">send your first message</a>.</p></div>
 </details>
 </section>
