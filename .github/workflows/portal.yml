@@ -22,7 +22,8 @@ jobs:
         with:
           node-version: 26
       - run: npm ci
-      - run: PUBLIC_RDUMESH_LIVE=true npm run build
+      - name: Build production portal and generate sitemap.xml and robots.txt
+        run: PUBLIC_RDUMESH_LIVE=true npm run build
       - run: |
           python3 -m pip install beautifulsoup4
           python3 tests/blog.py --live
@@ -41,6 +42,9 @@ jobs:
             -w '%{content_type}' "$base/content/images/size/w1200/2026/05/image-1.jpeg")
           test "$mime" = image/png
           cmp legacy-card dist/rdumesh-card.png
+          for file in sitemap.xml robots.txt; do
+            curl -fsS "$base/$file" | cmp - "dist/$file"
+          done
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
