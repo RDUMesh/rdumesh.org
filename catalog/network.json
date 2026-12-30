@@ -1,0 +1,57 @@
+{
+  "profiles": {
+    "companion": {
+      "pathBytes": 2,
+      "savedChannelsTakePrecedence": true,
+      "scope": "us-nc"
+    },
+    "phone": {
+      "channelScope": "rdu",
+      "manual": {
+        "defaultScope": "rdu",
+        "pathBytes": 2
+      }
+    },
+    "repeater": {
+      "allowUnscopedAdverts": true,
+      "allowUnscopedText": [
+        "Public",
+        "#hamradio",
+        "#rdumesh"
+      ],
+      "dropOtherUnscoped": true,
+      "floodHours": 47,
+      "localMinutes": 240,
+      "pathBytes": 3,
+      "scope": "*"
+    }
+  },
+  "radio": {
+    "bandwidthHz": 62500,
+    "codingRateDenominator": 5,
+    "frequencyHz": 910525000,
+    "spreadingFactor": 7
+  },
+  "regions": [
+    {
+      "id": "rdu",
+      "label": "Triangle / RDUMesh"
+    },
+    {
+      "id": "us-nc",
+      "label": "North Carolina"
+    },
+    {
+      "id": "us-southeast",
+      "label": "Southeastern US"
+    },
+    {
+      "id": "us-east",
+      "label": "Eastern US"
+    },
+    {
+      "id": "us",
+      "label": "United States"
+    }
+  ]
+}

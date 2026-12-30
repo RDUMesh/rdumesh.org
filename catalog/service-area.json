@@ -1,0 +1,24 @@
+{
+  "cities": [
+    "Chapel Hill"
+  ],
+  "note": "Service area does not guarantee radio reception.",
+  "seats": {
+    "Chatham": "Pittsboro",
+    "Durham": "Durham",
+    "Edgecombe": "Tarboro",
+    "Franklin": "Louisburg",
+    "Granville": "Oxford",
+    "Harnett": "Lillington",
+    "Johnston": "Smithfield",
+    "Lee": "Sanford",
+    "Nash": "Nashville",
+    "Orange": "Hillsborough",
+    "Person": "Roxboro",
+    "Vance": "Henderson",
+    "Wake": "Raleigh",
+    "Warren": "Warrenton",
+    "Wayne": "Goldsboro",
+    "Wilson": "Wilson"
+  }
+}

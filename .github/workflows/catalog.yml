@@ -1,0 +1,31 @@
+name: Review regional updates
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: regional-update
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sync_catalog.py --update
+      - name: Propose applicable changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- catalog && exit 0
+          rev=$(python3 sync_catalog.py --verify-source)
+          branch="catalog/$rev"
+          if git ls-remote --exit-code --heads origin "$branch"; then exit 0; fi
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog
+          git commit -m "Review regional catalog $rev"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Review catalog ${rev:0:10}" --body "Review changes, firmware evidence and baseline fixtures before merging. Source https://github.com/RDUMesh/network-data/commit/$rev"

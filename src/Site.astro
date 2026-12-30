@@ -10,11 +10,13 @@ const socialTitle = post?.title || pageTitle
 const image = post ? new URL(post.cover, website.url).href : card
 const alt = post ? post.alt : 'RDUMesh logo highlighting 16 North Carolina counties. MeshCore for Raleigh, Durham and Chapel Hill.'
 const canonical = new URL(Astro.url.pathname, 'https://rdumesh.org')
-const discord='https://discord.gg/kKt8sjHrGF'
+import resources from '../catalog/resources.json'
+import lock from '../catalog/lock.json'
+const discord=resources.discord
 ---
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset="utf-8"/><meta name="rdumesh-catalog" content={lock.revision}/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="robots" content={import.meta.env.PUBLIC_RDUMESH_LIVE === 'true' ? 'max-image-preview:large' : 'noindex,nofollow'}/>
 <link rel="canonical" href={canonical}/>
 <meta name="description" content={description}/>
@@ -44,7 +46,7 @@ const discord='https://discord.gg/kKt8sjHrGF'
 <body>
 <header><nav class="wrap">
 <a class="brand" href="/"><img src="/nc.png" alt="North Carolina with 16 Piedmont counties highlighted"/>RDUMesh</a>
-<div><a href="/#join">Get Started</a><External href="https://flasher.rdumesh.org/">Flasher ↗</External><a href="/#map">Map</a><a href="/repeaters/">Repeaters</a><a href="/host/">Host</a><a href="/blog/">Blog</a>
+<div><a href="/#join">Get Started</a><External href={resources.flasher}>Flasher ↗</External><a href="/#map">Map</a><a href="/repeaters/">Repeaters</a><a href="/host/">Host</a><a href="/blog/">Blog</a>
 <a href="/about-rdumesh/">About</a></div>
 <External class="outline" href={discord}>Join Discord ↗</External>
 </nav></header>
