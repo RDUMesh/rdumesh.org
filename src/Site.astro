@@ -50,4 +50,11 @@ const discord=resources.discord
 <a href="/about-rdumesh/">About</a></div>
 <External class="outline" href={discord}>Join Discord ↗</External>
 </nav></header>
+<script>
+  import {manager} from './webmcp.js'
+  if (import.meta.env.PUBLIC_WEBMCP === 'true' && manager()?.registerTool) {
+    const ready = import('./tools.js').catch(() => console.warn('RDUMesh tools unavailable.'))
+    manager().waitForToolsUntil?.(ready)
+  }
+</script>
 <slot /></body></html>

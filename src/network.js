@@ -7,7 +7,7 @@ import lock from '../catalog/lock.json' with {type:'json'}
 export { network, resources, area, lock }
 export const { radio, regions, profiles } = network
 export const starters = channels.filter(c => c.starter).map(c => c.name)
-export const directory = channels.filter(c => c.kind !== 'public')
+export const unscopedText = new Intl.ListFormat('en').format(profiles.repeater.allowUnscopedText)
 export function listChannels({kind,county} = {}) {
   return channels.filter(c => (!kind || (kind === 'starter' ? c.starter : c.kind === kind))
     && (!county || c.counties.some(name => name.toLowerCase() === county.trim().toLowerCase())))
@@ -35,16 +35,19 @@ export const onboarding = {
   connect:'Attach the antenna and connect your 915 MHz radio with a USB data cable. Open the flasher in Chrome or Edge on a computer.',
   choose:'Choose Companion, your exact board and the MeshCore build. Follow the prompts for your radio.',
   pair:'Turn on Bluetooth. In the app, tap Connect and look for RDUMesh- followed by your radio’s name.',
-  existing:'Pair in MeshCore using your radio’s existing Bluetooth name. Skip flashing.',
+  existing:'Skip flashing. Pair in MeshCore using your radio’s existing Bluetooth name.',
+  identity:'Choose a public name if asked. A fresh RDUMesh install already has the local settings and starter channels.',
+  saved:`New channels use ${profiles.phone.channelScope}. For existing channels, including Public, open each channel and choose ⋮ → Set Region Scope → ${profiles.phone.channelScope} for local messages.`,
+  confirm:'Watch for a reply from the MeshOMatic bot within a minute. Then introduce yourself in #rdumesh.',
   phone:'In MeshCore, open Settings → Extra Tools → Import Config. Select the file and import all three sections.',
   manual:`After import, open Settings. Set Default Path Hash Size to ${profiles.phone.manual.pathBytes} bytes and Default Region Scope to ${profiles.phone.manual.defaultScope}.`,
   test:'In MeshCore, open Channels → #test and send', command:'/test',
   quiet:'Try a window or a spot outside. Saved channels can replace the starter list. If #test is missing, add it as a hashtag channel.',
   routes:{
-    fresh:['backup','connect','choose','pair','test'],
-    meshtastic:['backup','connect','choose','pair','test'],
-    meshcore:['existing','phone','manual','test'],
-    rdumesh:['pair','test'],
+    fresh:['backup','connect','choose','pair','identity','test','confirm'],
+    meshtastic:['backup','connect','choose','pair','identity','test','confirm'],
+    meshcore:['existing','phone','manual','saved','test','confirm'],
+    rdumesh:['pair','identity','test','confirm'],
     unknown:['check'], unsupported:['check']
   }
 }
@@ -54,6 +57,7 @@ export function getPlan({current,platform}) {
   return {steps, apps:platform ? [resources[platform]] : [resources.ios,resources.android],
     verifyBoardAt:needsBoard ? resources.flasher : undefined,
     download:current === 'meshcore' ? resources.portal+'rdumesh-companion.json' : undefined,
-    troubleshoot:onboarding.quiet, help:resources.discord}
+    troubleshoot:onboarding.quiet, help:resources.discord, bot:resources.bot,
+    buying:current === 'unsupported' ? onboarding.buying : undefined}
 }
 export const datasets = {network,channels,resources,onboarding,regions,'service-area':area}

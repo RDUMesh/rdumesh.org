@@ -14,12 +14,14 @@ jobs:
     timeout-minutes: 15
     env:
       IMAGE: ghcr.io/rdumesh/portal:latest
+      PUBLIC_WEBMCP: "true"
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Verify pinned catalog
         run: |
+          python3 -m unittest test_pin
           revision=$(python3 sync_catalog.py --verify-source)
           echo "CATALOG_SHA=$revision" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
@@ -54,6 +56,7 @@ jobs:
           done
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          python3 verify_live.py --before
           docker push "$IMAGE"
       - name: Remove superseded untagged portal versions
         env:
@@ -64,3 +67,15 @@ jobs:
           while read -r version; do
             gh api -X DELETE "$endpoint/$version"
           done < versions
+
+  production:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 verify_live.py
