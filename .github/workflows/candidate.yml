@@ -23,3 +23,11 @@ jobs:
           python3 tests/metadata.py
           sha256sum -c tests/phone.sha256
           bash tests/candidate.sh
+      - name: Verify discovery in nginx
+        run: |
+          node test-discovery.mjs
+          python3 -m pip install jsonschema
+          docker build -f deploy/Dockerfile -t discovery dist
+          docker run -d -p 127.0.0.1:8080:80 discovery
+          curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8080/llms.txt
+          python3 check_discovery.py http://127.0.0.1:8080

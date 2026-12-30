@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: 26
       - run: npm ci
+      - run: node test-discovery.mjs
       - run: python3 tests/area_fixture.py
       - name: Build production portal and generate sitemap.xml and robots.txt
         run: PUBLIC_RDUMESH_LIVE=true npm run build
@@ -51,6 +52,8 @@ jobs:
             -w '%{content_type}' "$base/content/images/size/w1200/2026/05/image-1.jpeg")
           test "$mime" = image/png
           cmp legacy-card dist/rdumesh-card.png
+          python3 -m pip install jsonschema
+          python3 check_discovery.py "$base"
           for file in sitemap.xml robots.txt; do
             curl -fsS "$base/$file" | cmp - "dist/$file"
           done

@@ -1,4 +1,5 @@
 """Check the deployed manifest and bytes after promotion. Retry during VPS polling."""
+from check_discovery import verify as verify_discovery
 import hashlib
 import json
 import os
@@ -28,6 +29,7 @@ def verify():
         url=origin+'data/v1/'+name+'.json'
         if item['url']!=url or hashlib.sha256(fetch(url)).hexdigest()!=item['sha256']:
             raise ValueError('Asset mismatch '+name)
+    verify_discovery(origin,manifest,origin)
     print(origin,manifest['siteRevision'],manifest['revision'],len(manifest['files']))
 
 
@@ -48,7 +50,7 @@ if __name__=='__main__':
                 verify()
                 compatible()
                 break
-            except (OSError, ValueError, KeyError) as error:
+            except (OSError, ValueError, KeyError, AssertionError) as error:
                 if attempt==24:
                     raise
                 print(error,flush=True)
