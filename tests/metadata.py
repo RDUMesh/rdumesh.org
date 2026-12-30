@@ -1,6 +1,7 @@
 """Check server-rendered social cards and the regional service directory."""
 import json
 import struct
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -12,6 +13,13 @@ card = origin + 'rdumesh-card.png'
 png = (root / 'rdumesh-card.png').read_bytes()
 assert png.startswith(b'\x89PNG') and struct.unpack('>II', png[16:24]) == (1200, 630)
 pages = list(root.rglob('index.html'))
+ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+sitemap = ET.parse(root / 'sitemap.xml').getroot()
+assert sitemap.tag == ns + 'urlset'
+locations = [entry.findtext(ns + 'loc') for entry in sitemap]
+expected = [origin + p.relative_to(root).as_posix().removesuffix('index.html') for p in pages]
+assert sorted(locations) == sorted(expected), 'Sitemap must list each page exactly once'
+robots = (root / 'robots.txt').read_text()
 for path in pages:
     page = BeautifulSoup(path.read_bytes(), 'html.parser', from_encoding='utf-8')
     url = urljoin(origin, str(path.relative_to(root)).removesuffix('index.html'))
@@ -33,6 +41,10 @@ for path in pages:
         assert meta('og:image') == card
         assert meta('og:image:width') == '1200' and meta('og:image:height') == '630'
     if url == origin:
+        if 'noindex' in meta('robots'):
+            assert 'Disallow: /' in robots and 'Sitemap:' not in robots
+        else:
+            assert 'Sitemap: ' + origin + 'sitemap.xml' in robots
         schema = json.loads(page.select_one('script[type="application/ld+json"]').string)
         areas = schema['publisher']['areaServed']
         counties = [a for a in areas if a['@type'] == 'AdministrativeArea']
