@@ -1,0 +1,36 @@
+name: rdumesh-flasher
+services:
+  traefik:
+    image: traefik:v3.7
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command:
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --providers.file.directory=/etc/traefik/routes
+      - --certificatesresolvers.le.acme.storage=/acme/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    volumes:
+      - ./routes:/etc/traefik/routes:ro
+      - certificates:/acme
+  flasher:
+    image: ghcr.io/rdumesh/flasher:latest
+    pull_policy: never
+    # Use the production portal for the logo link on this host.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed -i 's|https://rdumesh[.]brandyapple[.]com/|https://rdumesh.org/|g' /usr/share/nginx/html/index.html
+        exec nginx -g 'daemon off;'
+    restart: unless-stopped
+  portal:
+    image: ghcr.io/rdumesh/portal:latest
+    pull_policy: never
+    restart: unless-stopped
+volumes:
+  certificates:
