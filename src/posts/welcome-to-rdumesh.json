@@ -6,7 +6,7 @@
   "author": "Magz",
   "by": "magnus",
   "published": "2026-02-08T19:27:22.000Z",
-  "modified": "2026-12-29T21:37:03.833Z",
+  "modified": "2026-12-30T18:18:37.000Z",
   "tags": [
     "community"
   ],
@@ -14,6 +14,10 @@
   "caption": "<span style=\"white-space:pre-wrap\">RDUMesh can be used to send messages over the radio, without internet or cellular networks.</span>",
   "alt": "Closeup of a Lilygo T-LoRa pager mesh device showing an incoming message.",
   "changes": [
+    {
+      "date": "2026-12-30T18:18:37.000Z",
+      "summary": "Added the RDUMesh Flasher shortcut and clarified when to use the phone import."
+    },
     {
       "date": "2026-12-29T21:37:03.833Z",
       "summary": "Updated first steps, privacy guidance and price context."

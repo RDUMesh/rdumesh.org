@@ -6,7 +6,7 @@
   "author": "AkkerKid",
   "by": "darius",
   "published": "2026-02-26T03:38:48.000Z",
-  "modified": "2026-12-29T21:37:03.833Z",
+  "modified": "2026-12-30T18:18:37.000Z",
   "tags": [
     "faq",
     "community"
@@ -15,6 +15,10 @@
   "caption": "<span style=\"white-space:pre-wrap\">Photo by </span><a href=\"https://unsplash.com/@urielsc26?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Uriel SC</span></a><span style=\"white-space:pre-wrap\"> / </span><a href=\"https://unsplash.com/?utm_source=ghost&amp;utm_medium=referral&amp;utm_campaign=api-credit\"><span style=\"white-space:pre-wrap\">Unsplash</span></a>",
   "alt": "RDUMesh.org FAQ",
   "changes": [
+    {
+      "date": "2026-12-30T18:18:37.000Z",
+      "summary": "Added the RDUMesh Flasher shortcut and clarified when to use the phone import."
+    },
     {
       "date": "2026-12-29T21:37:03.833Z",
       "summary": "Updated flashing, routing and two-way testing."

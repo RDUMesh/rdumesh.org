@@ -77,8 +77,8 @@ summary{font-size:17px}
 }
 #pair a{white-space:nowrap}
 @media(min-width:961px){
- .cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
- .cards #test{grid-column:1/-1;justify-self:center;width:calc((100% - 20px)/2)}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 }
 code{font-size:.92em;font-weight:700}
 pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -88,15 +88,15 @@ pre{padding:14px;background:#e6f3ed;white-space:pre-wrap;overflow-wrap:anywhere}
 .guide p{max-width:none}
 .guide h2{margin-bottom:18px}
 .guide .button{display:inline-block}
-@media(max-width:1050px){
+@media(max-width:1130px){
  nav{flex-wrap:wrap;gap:14px}
  nav div{order:3;width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap}
 }
 
-.more{position:relative;border:0;padding:0}
-.more summary{font-size:15px;display:flex;gap:5px}
-.more aside{position:absolute;right:0;top:calc(100% + 10px);z-index:10;background:white;border:1px solid #ccd9d5;border-radius:12px;box-shadow:0 8px 24px #10353b18;padding:6px;width:210px}
-.more a{display:block;padding:10px;border-radius:7px}
-.more a:hover,.more a:focus-visible{background:#fbf6ec}
-@media(max-width:740px){.more summary{font-size:13px}nav div{gap:6px}}
+nav div{gap:clamp(10px,1.6vw,24px)}
+#join .button{display:inline-block;padding:12px 16px}
+#radio,#configure{scroll-margin:70px}#join>details{padding-inline:4px}
+#join>details summary{padding-right:22px;position:relative}
+#join>details summary:after{position:absolute;right:0;top:0}
+@media(max-width:740px){nav div{display:grid;grid-template-columns:repeat(4,auto);gap:10px 5px}}
 .guide iframe{max-width:100%}

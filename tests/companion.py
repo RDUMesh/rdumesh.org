@@ -8,7 +8,13 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     t=b.new_page(java_script_enabled=False)
     t.goto(sys.argv[1]+'/')
-    assert t.locator('.cards article').evaluate_all('els=>els.map(e=>e.id)')==['radio','firmware','pair','configure','test']
+    assert t.locator('.cards article').evaluate_all('els=>els.map(e=>e.id)')==['firmware','pair','test']
+    for selector in ('header', '#firmware'):
+        assert t.locator(selector+' a[href="https://flasher.rdumesh.org/"]').is_visible()
+    assert t.inner_text('#test code') == '/test'
+    assert 'RDUMesh-' in t.inner_text('#pair')
+    t.locator('#join a[href="#configure"]').first.click()
+    t.locator('#configure a[download]').wait_for(timeout=3000)
     assert not t.locator('#connectRadio').count()
     assert '2 bytes' in t.inner_text('#configure')
     link=t.locator('#configure a[download]')
