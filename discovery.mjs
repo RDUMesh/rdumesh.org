@@ -37,6 +37,7 @@ export function discovery(site, contexts, enabled, alias) {
     '# '+title, '', '> '+purpose, '', availability, safety, '',
     '- [Agent guide]('+doc.guide+')', '- [Capabilities]('+doc.capabilities+')',
     '- [Public data]('+doc.data+')', '- ['+other+']('+peer+')',
+    '- [Related agent guide]('+peer+'agents/)',
     '- [Related data]('+peer+'data/v1/manifest.json)', '',
     ...doc.contexts.map(c=>'- ['+c.role+']('+c.launch+')'+
       (c.tools.length ? ' — '+c.tools.map(t=>'`'+t.name+'`').join(', ') : '')), ''
@@ -72,6 +73,6 @@ export function guide({doc,title,purpose,other}) {
   ${doc.enabled && doc.site==='flasher'?'<p>Replace placeholders with the exact ID from the device list and a matching family and folder from the release list. Reload and query again if the selection is stale.</p>':''}
   ${doc.contexts.map(c=>'<section><h2>'+link(c.launch,'Open '+c.role)+'</h2>'+c.tools.map(toolCard).join('')+'</section>').join('')}
   <h2>Continue on the other site</h2>
-  <p>${link(doc.peer,other)} · ${link(doc.peer+'data/v1/manifest.json','Related data')}</p>
+  <p>${link(doc.peer,other)} · ${link(doc.peer+'agents/','Related agent guide')} · ${link(doc.peer+'data/v1/manifest.json','Related data')}</p>
   </main>`
 }
