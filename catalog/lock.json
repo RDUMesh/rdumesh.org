@@ -1,0 +1,12 @@
+{
+  "components": {
+    "channels": "9d5de7f0e3e52d0ee0f9246417dced64e9af8ba6f5c56acbadd33f2a4df889d3",
+    "network": "1c5abdb8fb8b2fc68cecc9601dfd3e86588fdf7d9451164051b9c618ac11d90a",
+    "resources": "88ce804bdca9295b47dddba05b44ccf83854b369b36d2f653cf152aa43240b27",
+    "service-area": "bf5a080771192a25359e78ce481988fd5e4b71b06a79d5a85c87e659b8b52569",
+    "starters": "322e9230f73c108d48d58b3537f3fd492377de91a2c18294c7dd92fb3067912d"
+  },
+  "revision": "e847c6b358db3784830f12e2c5fba3fb7c14763c",
+  "schemaMajor": 1,
+  "source": "https://github.com/RDUMesh/network-data"
+}
