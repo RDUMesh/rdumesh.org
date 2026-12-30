@@ -20,3 +20,7 @@ WebMCP is progressive. Set PUBLIC_WEBMCP to false in the production workflow and
 Edit the descriptors alongside the handlers. Describe each tool’s effect and provide an example. Keep the browser adapter and guide on the same input schema. The build writes agents/, llms.txt and an experimental RDUMesh alias at /.well-known/webmcp. Use PUBLIC_WEBMCP_ALIAS=false to retire only the alias. PUBLIC_WEBMCP=false removes active tools from discovery. Use the same environment for the complete build.
 
 Run node test-discovery.mjs and use check_discovery.py against the candidate nginx URL with jsonschema installed. The native browser test compares name, description and full input schema per context. Review independent effect assertions when adding actions. Coordinate discovery.schema.json changes across both sites and the network-data monitor.
+
+### WebMCP compatibility
+
+Use the same browser adapter on both sites. Update and compare src/webmcp.js and site/webmcp.js together. Inspect document.documentElement.dataset for webmcpApi, webmcpState and webmcp (fulfilled count). The count is diagnostic. Verify the native inventory separately. Check node test-adapter.mjs and run the Playwright 149 and Chrome 159 lanes. Use CHROME159 pointing to Chrome 159.0.8154.113 with python3 -B test_chrome159.py and the public origin for read-only checks. Only loopback fixtures exercise selection. The browser trial flag does not imply default support or autonomous agent use.
