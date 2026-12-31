@@ -80,6 +80,8 @@ async function snapshot(query:Query){
   const hash=await query('get path.hash.mode',/^>\s*([012])$/)
   const local=await query('get advert.interval',/^>\s*(\d+)$/)
   const flood=await query('get flood.advert.interval',/^>\s*(\d+)$/)
+  const reply=await query('gps advert',/^(.+)$/)
+  const position=/^>\s*(prefs|share|none)$/i.exec(reply)?.[1].toLowerCase()??'unsupported'
   const wildcard=await query('region get *',/^\*\s*(.*)$/)
   const tree:Record<string,string>={}
   for(const key of regionNames){
@@ -112,14 +114,14 @@ async function snapshot(query:Query){
     rules.push(line)
    }
   }
-  return {key,rules,filters,complete,version,name,reportedRegion,region,hash,local,flood,wildcard,tree}
+  return {position,key,rules,filters,complete,version,name,reportedRegion,region,hash,local,flood,wildcard,tree}
 }
 
 export type Snapshot=Awaited<ReturnType<typeof snapshot>>
 export function readCascade(report:Report){return session(report,snapshot)}
 
 export type Selection={
- name:string; region:string; hash:string; local:string; flood:string; replace:boolean
+ name:string; region:string; hash:string; local:string; flood:string; useSaved:boolean; replace:boolean
 }
 export function additions(before:Snapshot){
  return regionNames.flatMap((name,i)=>before.tree[name]==='Missing'
@@ -142,6 +144,7 @@ export function plan(before:Snapshot, target:Selection){
  if(hash!==before.hash)lines.push('set path.hash.mode '+hash)
  if(local!==before.local)lines.push('set advert.interval '+local)
  if(flood!==before.flood)lines.push('set flood.advert.interval '+flood)
+ if(target.useSaved&&before.position!=='prefs'&&before.position!=='unsupported')lines.push('gps advert prefs')
  if(replace)lines.push(...policy,'region get *','get flood.rule')
  return lines
 }
@@ -187,6 +190,8 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
       const expected=name+(parent==='*'?'':' ('+parent+')')+' F'
       if(await query('region get '+name,/^(.+)$/)!==expected)throw Error('Check new region '+name+'.')
      }
+    }else if(line==='gps advert prefs'){
+     await query(line,/^ok$/i)
     }else if(line.startsWith('set flood.rule')||line==='del flood.rule all'){
      await query(line,/^OK(?: - .+)?$/)
     }else await query(line,/^OK$/)
@@ -195,6 +200,8 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
    const after=await snapshot(query)
    for(const key of ['name','region','hash','local','flood'] as const)
     if(after[key]!==target[key])throw Error('Readback mismatch for '+key+': expected '+target[key]+', received '+after[key]+'.')
+   const expectedPosition=target.useSaved&&before.position!=='unsupported'?'prefs':before.position
+   if(after.position!==expectedPosition)throw Error('Readback mismatch for position advertising.')
    if(after.key!==before.key)throw Error('Identity changed.')
    if(target.replace){
     if(!matchesPolicy(after))throw Error('Check wildcard exceptions and all five flood rules, including advert priority 200.')

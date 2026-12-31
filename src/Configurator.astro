@@ -41,12 +41,18 @@ const base=['region def '+regions.join(' ')]
 <label>Flood · h
 <input name="flood" type="number" value={defaults.floodHours} min="3" max="168" required/>
 <span>3–168</span></label>
+<label>Position in adverts
+<select id="position" name="position">
+<option value="prefs">Use saved coordinates</option>
+<option value="keep">Keep current setting</option>
+</select></label>
 <label>Flood filters
 <select id="policy" name="policy">
 <option value="local">Replace all · RDUMesh</option>
 <option value="keep">Keep existing rules</option>
 </select></label>
 </form>
+<p id="positionNote">Local and flood adverts can put saved coordinates on public maps. Live GPS sharing stays off in this mode.</p>
 <p>Running KeyMind Cascade 1.18.0.8? Use the <a href="#cascade-118">manual six-rule setup</a>. The configurator’s replacement option installs five rules and omits #gmrs.</p>
 <div class="device"><div><p id="manualNote">A new setup includes all five regional definitions. Choosing a named default also enables flooding for that region.</p>
 <p id="warning">Keep unscoped adverts and text on {unscopedText}. Drop other unscoped floods. <a href="#filters">How filtering works ↓</a></p>
@@ -91,7 +97,8 @@ const base=['region def '+regions.join(' ')]
 region default
 get path.hash.mode
 get advert.interval
-get flood.advert.interval</code></pre>
+get flood.advert.interval
+gps advert</code></pre>
 <p>Once verified, run <code>advert</code> separately to announce the repeater.</p>
 </details></section>
 <style>
@@ -174,6 +181,7 @@ function clear(){
  el('editor').hidden=el('review').hidden=true
  node.disabled=true
  form.reset()
+ ;(el('position') as HTMLSelectElement).disabled=false
  el('comparison').replaceChildren()
  el('added').textContent=el('rules').textContent=el('finalDiff').textContent=el('tree').textContent=el('version').textContent=''
 }
@@ -192,6 +200,11 @@ read.onclick=async()=>{
  progress.textContent='Select your repeater’s USB port.'
  try{
   current=await readCascade(message=>progress.textContent=message)
+  if(current.position==='unsupported'){
+   const position=el('position') as HTMLSelectElement
+   position.value='keep'
+   position.disabled=true
+  }
   const unnamed=!current.name||/^repeater$/i.test(current.name)
   node.disabled=el('naming').hidden=!unnamed
   el('version').textContent=''+current.version+' · Public key ending '+current.key.slice(-12)
@@ -293,12 +306,16 @@ function update(){
   if(current)row(command,show(current[key]),data.get(key)?show(value):'Required')
   if(!current)lines.push('set '+command+' '+value)
  }
+ const useSaved=data.get('position')==='prefs'
+ el('positionNote').hidden=!useSaved
+ if(current)row('gps advert',current.position,useSaved?'prefs':current.position)
+ else if(useSaved)lines.push('gps advert prefs')
  if(!current&&replace)lines.push(...policy,'region get *','get flood.rule')
  const reopen=!replace&&current&&current.region!=='*'&&region==='*'&&current.wildcard!=='F'
  selection=undefined
  el('writePanel').hidden=!current
  if(current&&valid&&!reopen){
-  selection={name:needName?name:current.name,region,hash:String(data.get('hash')),
+  selection={useSaved,name:needName?name:current.name,region,hash:String(data.get('hash')),
     local:String(Number(data.get('local'))),flood:String(Number(data.get('flood'))),replace}
   lines.push(...plan(current,selection))
  }

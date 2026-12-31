@@ -17,7 +17,7 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  writable:new WritableStream({write(bytes){
  const query=new TextDecoder().decode(bytes).trim()
  commands.push(query)
- const replies={'ver':'Cascade 1.18 (Build: test)','get role':'> repeater',
+ const replies={'gps advert':window.positionReply||'> none','ver':'Cascade 1.18 (Build: test)','get role':'> repeater',
   'get public.key':'> '+identity.repeat(64),'get name':'> '+window.radioName,'region default':'default scope is '+(window.defaultRegion||'*'),
   'region get *':window.wildcard||'* except-text','get path.hash.mode':'> 2','get advert.interval':'> '+local,
   'get flood.advert.interval':'> 47','get flood.rule':'> '+(rules.map((_,i)=>(i+1)+'=rule').join(' ')||'off')}
@@ -33,6 +33,10 @@ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>{
  }
  if(window.longTable&&query==='get flood.rule.255')replies[query]='Err - filter slot must be 1-63'
  if(window.longTable&&query==='get flood.rule.63')replies[query]='set fr.63 0 24'
+ if(query==='gps advert prefs'){
+  if(!window.positionMismatch)window.positionReply='> prefs'
+  replies[query]='ok'
+ }
  if(query==='set advert.interval 240'){
   if(!window.mismatch)window.local='240'
   replies[query]='OK'
@@ -83,6 +87,8 @@ with sync_playwright() as p:
         t.set_viewport_size({'width':w,'height':850})
         assert t.evaluate('document.body.scrollWidth')==w,w
     t.select_option('#policy','keep')
+    assert 'gps advert prefs' in t.text_content('#commands')
+    t.select_option('#position','keep')
     assert t.text_content('#commands')=='set name Oak Hill\nregion put us-east us\nregion save\nset advert.interval 240'
     t.evaluate("window.radioName='Eastern'")
     t.click('#read')
@@ -98,9 +104,10 @@ with sync_playwright() as p:
     t.click('#read')
     t.wait_for_selector('text=USB disconnected')
     assert not t.is_visible('#editor')
-    assert all(q.startswith(('get ','region get ')) or q in ['ver','region default'] for q in t.evaluate('commands'))
+    assert all(q.startswith(('get ','region get ')) or q in ['ver','region default','gps advert'] for q in t.evaluate('commands'))
     t.click('#manual')
     text=t.text_content('#commands')
+    assert 'gps advert prefs' in text
     assert 'region allowf' not in text and text.index('region default *')<text.index('region denyf')
     print('USB snapshot, name prompt, diff, filter order, disconnect and manual fallback passed')
 
@@ -156,6 +163,11 @@ with sync_playwright() as p:
     t.fill('[name=local]','180')
     assert t.text_content('#commands')=='set advert.interval 180'
     print('Wildcard <null> readback, exact rule match and repeat review passed')
+    t.evaluate("window.positionReply='Err - unknown command'")
+    t.click('#read')
+    t.wait_for_selector('#comparison tr')
+    assert t.is_disabled('#position') and 'gps advert prefs' not in t.text_content('#commands')
+    t.evaluate("window.positionReply='> prefs'")
     t.evaluate('window.longTable=true')
     t.click('#read')
     t.wait_for_selector('#comparison tr')
