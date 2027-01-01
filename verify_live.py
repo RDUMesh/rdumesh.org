@@ -58,7 +58,7 @@ def compatible(before=False):
 if __name__=='__main__':
     import sys
     if '--before' in sys.argv:
-        compatible()
+        compatible(before=True)
     else:
         for attempt in range(25):
             try:
