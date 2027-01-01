@@ -24,3 +24,5 @@ Run node test-discovery.mjs and use check_discovery.py against the candidate ngi
 ### WebMCP compatibility
 
 Use the same browser adapter on both sites. Update and compare src/webmcp.js and site/webmcp.js together. Inspect document.documentElement.dataset for webmcpApi, webmcpState and webmcp (fulfilled count). The count is diagnostic. Verify the native inventory separately. Check node test-adapter.mjs and run the Playwright 149 and Chrome 159 lanes. Use CHROME159 pointing to Chrome 159.0.8154.113 with python3 -B test_chrome159.py and the public origin for read-only checks. Only loopback fixtures exercise selection. The browser trial flag does not imply default support or autonomous agent use.
+
+The shared network-data release pins profiles.repeater.forwarding for the portal and flasher. Compare catalog/network.json and src/forwarding.js with the flasher catalog and site/forwarding.js on coordinated updates. Run node test-forwarding.mjs in both repositories. The build tag, preflight and numeric compact replies are specific to 86ece2b4. Never infer forwarding from a USB readback. The field procedure is at /repeaters/#filters.

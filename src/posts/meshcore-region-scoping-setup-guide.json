@@ -6,7 +6,7 @@
   "author": "Magz",
   "by": "magnus",
   "published": "2026-08-09T18:26:38.000Z",
-  "modified": "2026-12-29T21:37:03.833Z",
+  "modified": "2027-01-01T02:28:11.000Z",
   "tags": [
     "meshcore",
     "guide"
@@ -15,6 +15,10 @@
   "caption": "<span style=\"white-space:pre-wrap\">A repeater board at the center of a scoped mesh. Zine-style cover illustration in sharpie and watercolor.</span>",
   "alt": "Zine-style sharpie and watercolor illustration of a Heltec WiFi LoRa 32 V4 repeater board with antenna and solar panel, wireframe topology lines spreading across mountains and city skyline.",
   "changes": [
+    {
+      "date": "2027-01-01T02:28:11.000Z",
+      "summary": "Updated the Cascade recommendation for unscoped traffic and MeshMapper."
+    },
     {
       "date": "2026-12-29T21:37:03.833Z",
       "summary": "Updated region names, companion settings and Cascade filtering."

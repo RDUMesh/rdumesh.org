@@ -143,8 +143,7 @@ get path.hash.mode
 <p>The commands verify the local configuration. They do not prove that an end-to-end radio path exists. Test a real scoped message after the repeaters in the intended path have been configured.</p>
 <h2>How Cascade handles unscoped traffic</h2>
 <p>During the original rollout, operators left wildcard forwarding open for older clients. Today the wildcard setting alone cannot tell you which traffic passes. Check <code>region get *</code> and <code>get flood.rule</code> together.</p>
-<p>The <a href="/repeaters/#filters">Eastern and Kildare proposal</a> allows unscoped group text on Public, #hamradio and #rdumesh, plus unscoped adverts. It drops other unscoped floods. The replacement option removes all existing rules. Choose <strong>Keep existing rules</strong> to retain local limits.</p>
-<p>For <strong>KeyMind Cascade 1.18.0.8</strong>, the manual recipe pairs wildcard forwarding with an ordered list that also includes #gmrs. Confirm your build and the complete rule order with the <a href="/repeaters/">Cascade operator guide</a> or a local operator before making changes.</p>
+<p><strong>Updated recommendation.</strong> Keep wildcard forwarding and the wildcard default for interoperability with unscoped radios. The <a href="/repeaters/#filters">community configuration</a> uses eight Cascade 1.19.0.2 factory rules. Ordinary group data can carry MeshMapper pings. Back up first and keep existing filters unless you intend to replace them.</p>
 <h2>Companion settings</h2>
 <p>On your phone, <a href="/#configure">import the RDUMesh configuration</a> with all three sections selected. Then set <strong>Default Path Hash Size</strong> to <strong>2 bytes</strong> and <strong>Default Region Scope</strong> to <strong>rdu</strong>. For existing channels, including Public, choose <strong>⋮ → Set Region Scope → rdu</strong> for local messages. To add scopes manually, follow these steps.</p>
 <ol>
