@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 node tests/network.mjs
+node test-forwarding.mjs
 node test-adapter.mjs
 python3 -m pip install playwright==1.61.0
 python3 -m playwright install chromium --only-shell

@@ -2,7 +2,7 @@
 import Configurator from "../Configurator.astro"
 import Site from '../Site.astro'
 import External from '../External.astro'
-import {resources,unscopedText} from '../network.js'
+import {resources,profiles} from '../network.js'
 const {discord}=resources
 ---
 <Site description="Set up a MeshCore repeater for RDUMesh with local radio settings, region scopes and filtering for the Triangle." title="Repeater setup">
@@ -18,32 +18,27 @@ const {discord}=resources
 </article>
 <article id="filters">
 <h2>How filtering works</h2>
-<p>The Eastern and Kildare proposal replaces every rule. It allows unscoped group text on {unscopedText}, plus unscoped adverts at priority 200. Other unscoped floods are dropped.</p>
-<p>To retain local limits, choose <strong>Keep existing rules</strong>. Setting the default to * can reopen wildcard forwarding. Check <code>region get *</code> and <code>get flood.rule</code> after changes.</p>
-<p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade reference ↗</External> · <External href={discord}>Discord ↗</External></p>
-</article>
-</div>
-<article id="cascade-118">
-<h2>KeyMind Cascade 1.18.0.8 · Manual setup</h2>
-<p>For this build, use Jim’s commands below in place of the configurator’s flood filter commands. This list includes #gmrs and uses <code>region allowf *</code> to enable wildcard forwarding.</p>
-<p><strong>Rule order matters.</strong> If you entered rules out of order and filtering isn’t working, or if you’re adding a rule, Jim recommends rebuilding the complete list. Save the output of <code>get flood.rule</code> first and include any local rules you want to keep before the final catch-all drop.</p>
-<p><strong><code>del flood.rule all</code> deletes every flood rule.</strong> Run it only when replacing the list. If the table is empty, start with the Public rule.</p>
-<pre><code>set flood.rule type=grp_txt channel=public in=none stop priority=100
-set flood.rule type=grp_txt channel=#hamradio in=none stop priority=100
-set flood.rule type=grp_txt channel=#gmrs in=none stop priority=100
-set flood.rule type=grp_txt channel=#rdumesh in=none stop priority=100
-set flood.rule type=advert in=none stop priority=100
-set flood.rule type=any in=none drop priority=50
-region allowf *
-region save</code></pre>
-<p>Run <code>get flood.rule</code> to confirm the four channels and adverts have priority 100 and the drop rule comes last at priority 50. Check wildcard forwarding with <code>region get *</code>.</p>
+<p>Neighborhood repeaters help newcomers discover the mesh. Use <code>region default *</code> for your own adverts and <code>region allowf *</code> for unscoped floods. Many nearby radios lack regional scoping. Encourage <code>rdu</code> for local conversations. Keep the allowed region hierarchy for scoped traffic.</p>
+<p>Use three-byte repeater paths and two-byte companion paths. Compatible packets can use any width. Ordinary group and peer text, adverts, discovery and control traffic follow normal forwarding checks without a channel list.</p>
+<p><External href="https://mikecarper.github.io/MeshCore/flood_filtering/">Cascade filtering ↗</External> · <External href={discord}>Discord ↗</External></p>
+</article></div>
+<article id="factory">
+<h2>Eight factory rules for Cascade 1.19.0.2</h2>
+<p>Use the <External href="https://github.com/mikecarper/MeshCore/blob/86ece2b4/docs/flood_filtering.md#restore-all-eight-repeater-rules">generalized repeater build ↗</External> with at least eight slots. For older or smaller builds keep your settings and check for a supported full build for your board. Stock MeshCore and other distributions need their own instructions.</p>
+<pre><code>{profiles.repeater.forwarding.commands.slice(0,8).join('\n')}</code></pre>
+<p>Slot 1 drops LoRa OTA outside temporary-radio maintenance. Slots 2–3 drop legacy #wardriving at three received hops and block bridge and crossover forwarding at every distance. Slots 4–5 drop unscoped radio REQ and group data at ten received hops. Nine can become ten. Scoped packets still face region and hop checks.</p>
+<p>Slots 6–8 separately limit REQ, PATH and ANON_REQ radio floods to six per minute per source byte, including scoped floods. Unrelated nodes can share this byte. It does not authenticate a sender. Watch PATH during busy logins. Automatic advert abuse protection operates independently. Keep local and flood intervals at 240 minutes and 47 hours for new setups. Review timing and limits with traffic measurements. Choose battery and sleep settings for your site.</p>
+<h2>Check mapping and recover safely</h2>
+<p><External href="https://wiki.meshmapper.net/release-notes/app/v1.5.0/">MeshMapper 1.5 ↗</External> sends GRP_DATA with the meshmapper key and app ID 0x01D0 (464), distinct from #meshmapper and #wardriving. It follows ordinary group data rules. This build needs no app selector or priority exception.</p>
+<p>Back up identity and settings separately. Keep existing rules unless you intend to replace them. Save the USB snapshot. Each changed slot saves immediately. After interruption read again, compare with your backup and restore missing rows from the saved compact commands. Inspect scope and hop limits, channel restrictions, repeat status and battery before relying on the result.</p>
+<p>Readback verifies settings only. For a field test, compare <code>get fr.stats.5</code> before and after a known active ping. Confirm retransmission through the intended repeater on a separate observer and correlate the ping with an active coverage result in MeshMapper. Local CoreScope or MQTT reception alone cannot prove delivery.</p>
 </article></main></Site>
 <style>
 .operators{max-width:1120px;padding-top:24px}
 h1{font-size:clamp(32px,4vw,46px);margin:6px 0}
 .help{display:grid;grid-template-columns:1fr 1fr;gap:5%;font-size:16px;margin-top:24px}
-#cascade-118{margin-top:2rem}
-#cascade-118 pre{overflow-x:auto;background:#ebf3ee;padding:1rem;border-radius:12px}
+#factory{margin-top:2rem}
+#factory pre{overflow-x:auto;background:#ebf3ee;padding:1rem;border-radius:12px}
 .help h2{font-size:24px;margin:0}
 @media(max-width:740px){.help{display:block}}
 </style>

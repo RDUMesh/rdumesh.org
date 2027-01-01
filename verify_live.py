@@ -33,17 +33,32 @@ def verify():
     print(origin,manifest['siteRevision'],manifest['revision'],len(manifest['files']))
 
 
-def compatible():
+def compatible(before=False):
     other=json.loads(fetch(peer+'data/v1/manifest.json'))
     for key in ['network','starters']:
         if other['components'][key]!=lock['components'][key]:
+            # First side of the coordinated 23db5da rollout only. Both sites
+            # must still be at the reviewed predecessor, and flasher main
+            # must already carry the new pin. Production parity stays strict.
+            if (before and key=='network' and
+                    lock['revision']=='23db5da46ec08b3b18f916d0cfd3d853e21f2484' and
+                    other['siteRevision']=='f6fef368e7997c786249baa0a07a515e68639c9b' and
+                    other['components'][key]=='1c5abdb8fb8b2fc68cecc9601dfd3e86588fdf7d9451164051b9c618ac11d90a'):
+                live=json.loads(fetch(origin+'data/v1/manifest.json'))
+                with urlopen('https://raw.githubusercontent.com/RDUMesh/flasher/main/catalog/lock.json',timeout=15) as response:
+                    next_pin=json.load(response)
+                if (live['siteRevision']=='9005035bf268232682c472dbd323130dfdae7553' and
+                        live['components'][key]==other['components'][key] and
+                        next_pin['revision']==lock['revision'] and
+                        next_pin['components'][key]==lock['components'][key]):
+                    continue
             raise ValueError('Conflicting active settings. Review both pins before promotion: '+key)
 
 
 if __name__=='__main__':
     import sys
     if '--before' in sys.argv:
-        compatible()
+        compatible(before=True)
     else:
         for attempt in range(25):
             try:

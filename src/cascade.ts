@@ -55,22 +55,16 @@ async function session<T>(report:Report, run:(query:Query)=>Promise<T>){
  }
 }
 
-export const policy = ['del flood.rule all',
- 'set flood.rule.1 type=grp_txt hops=all channel=public in=none stop',
- 'set flood.rule type=grp_txt hops=all channel=#hamradio in=none stop',
- 'set flood.rule type=grp_txt hops=all channel=#rdumesh in=none stop',
- 'region denyf * except-text except-advert',
- 'region save',
- 'set flood.rule type=advert hops=all in=none pri=200 stop',
- 'set flood.rule type=any hops=all in=none drop']
-
-function isSlot(line:string,slot:number){
- return line.startsWith('> '+slot+' ')||line.startsWith('set fr.'+slot+' ')
-}
+import {inspect,differences,writeSlot} from './forwarding.js'
+export {diagnostics} from './forwarding.js'
+const forwarding=network.profiles.repeater.forwarding
+export const {build,commands,readback}=forwarding
+export const policy=commands
 
 async function snapshot(query:Query){
   const version=await query('ver',/^(.+\d+\.\d+.*)$/)
   await query('get role',/^>\s*(repeater)$/i)
+  if(!/^v[0-9.]+-halo-keymind-cascade-dev-[a-f0-9]+(?: |$)/i.test(version))throw Error('Use KeyMind Cascade. Other distributions require their own setup tools.')
   const key=await query('get public.key',/^>\s*([0-9a-f]{64})$/i)
   const name=await query('get name',/^>\s*(.*)$/)
   const reportedRegion=await query('region default',/^default scope is (\S+)$/)
@@ -90,31 +84,7 @@ async function snapshot(query:Query){
    else if(line.split(' ')[0].toLowerCase()===key)tree[key]=line
    else throw Error('Could not confirm exact region '+key+'. Check the region tree manually.')
   }
-  const filters=await query('get flood.rule',/^(.+)$/)
-  const rules:string[]=[]
-  let complete=!filters.includes('...')
-  if(!complete){
-   // The summary is capped at 160 bytes. Query the board's capacity, then
-   // include empty slots in the scan because operators can leave gaps.
-   const range=await query('get flood.rule.255',/^(.+)$/)
-   const limit=Number(/^Err - filter slot(?: must be|:) 1-(\d+)$/.exec(range)?.[1])
-   if(limit>=1&&limit<=254){
-    for(let slot=1;slot<=limit;slot++){
-     const line=await query('get flood.rule.'+slot,/^(.+)$/)
-     if(line==='Err - empty filter slot')continue
-     if(!isSlot(line,slot))throw Error('Could not read filter slot '+slot+'.')
-     rules.push(line)
-    }
-    complete=true
-   }
-  }else{
-   for(const match of filters.matchAll(/(?:^|\s)(\d{1,3})=/g)){
-    const line=await query('get flood.rule.'+match[1],/^(.+)$/)
-    if(!isSlot(line,Number(match[1])))throw Error('Unexpected rule detail.')
-    rules.push(line)
-   }
-  }
-  return {position,key,rules,filters,complete,version,name,reportedRegion,region,hash,local,flood,wildcard,tree}
+  return {position,key,...await inspect(query,version,forwarding),version,name,reportedRegion,region,hash,local,flood,wildcard,tree}
 }
 
 export type Snapshot=Awaited<ReturnType<typeof snapshot>>
@@ -137,47 +107,36 @@ export function plan(before:Snapshot, target:Selection){
   if(!/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(name))throw Error('Invalid name.')
   lines.push('set name '+name)
  }
+ if(replace)lines.push(...differences(before,forwarding))
  const missing=additions(before)
  for(const {name,parent} of missing)lines.push('region put '+name+' '+parent)
  if(region!==before.region)lines.push('region default '+region)
- if(missing.length||region!==before.region)lines.push('region save')
+ const open=replace && before.wildcard!=='F' && !(region==='*' && region!==before.region)
+ if(open)lines.push(policy[8])
+ if(open||missing.length||region!==before.region)lines.push('region save')
  if(hash!==before.hash)lines.push('set path.hash.mode '+hash)
  if(local!==before.local)lines.push('set advert.interval '+local)
  if(flood!==before.flood)lines.push('set flood.advert.interval '+flood)
  if(target.useSaved&&before.position!=='prefs'&&before.position!=='unsupported')lines.push('gps advert prefs')
- if(replace)lines.push(...policy,'region get *','get flood.rule')
+
  return lines
 }
 
-function tokens(line:string){
- return line.trim().toLowerCase().replace(/\bpri=/g,'priority=').split(/\s+/).sort().join(' ')
-}
-
 export function matchesPolicy(snapshot:Snapshot){
- if(!snapshot.complete||tokens(snapshot.wildcard)!=='except-advert except-text'||snapshot.rules.length!==5)return false
- return ['public','#hamradio','#rdumesh','*','*'].every((channel,i)=>{
-  const type=i===4?'any':i===3?'advert':'grp_txt'
-  const action=i===4?'drop':'stop'
-  const expected=`> ${i+1} type=${type} mode=radio hops=all channel=${channel} prefix=* in=none priority=${i===3?200:0} ${action}`
-  return tokens(snapshot.rules[i])===tokens(expected)
- })
+ return snapshot.complete && snapshot.generalized && snapshot.wildcard==='F' &&
+   JSON.stringify(snapshot.rules)===JSON.stringify(readback)
 }
 
 export function applyCascade(before:Snapshot,target:Selection,report:Report){
+ if(!before.generalized||!before.complete)throw Error('Inspection only. Check firmware and capacity.')
  const commands=plan(before,target)
  return session(report,async query=>{
   const fresh=await snapshot(query)
   if(JSON.stringify(fresh)!==JSON.stringify(before))
    throw Error('Device or settings changed since review. Read again.')
-  if(target.replace){
-   if(!/^>\s*(off$|\d+=)/i.test(before.filters)||!before.complete)
-    throw Error('Incomplete rule summary. Review filters manually.')
-   await query('get flood.rule.5',/^(?:>\s*5\s+.+|set fr\.5 .+|Err - empty filter slot)$/i)
-  }
   let last=''
   try{
    for(const line of commands){
-    if(line==='region get *'||line==='get flood.rule')continue // included in snapshot below
     last=line
     if(line.startsWith('region put ')){
      await query(line,/^OK - \(flood allowed\)$/)
@@ -192,8 +151,8 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
      }
     }else if(line==='gps advert prefs'){
      await query(line,/^ok$/i)
-    }else if(line.startsWith('set flood.rule')||line==='del flood.rule all'){
-     await query(line,/^OK(?: - .+)?$/)
+    }else if(line.startsWith('set flood.rule')||line.startsWith('del flood.rule.')){
+     await writeSlot(query,line,forwarding)
     }else await query(line,/^OK$/)
    }
    last='' // All writes acknowledged. Report verification errors separately.
@@ -202,9 +161,9 @@ export function applyCascade(before:Snapshot,target:Selection,report:Report){
     if(after[key]!==target[key])throw Error('Readback mismatch for '+key+': expected '+target[key]+', received '+after[key]+'.')
    const expectedPosition=target.useSaved&&before.position!=='unsupported'?'prefs':before.position
    if(after.position!==expectedPosition)throw Error('Readback mismatch for position advertising.')
-   if(after.key!==before.key)throw Error('Identity changed.')
+   if(after.key!==before.key||after.version!==before.version)throw Error('Identity or firmware changed.')
    if(target.replace){
-    if(!matchesPolicy(after))throw Error('Check wildcard exceptions and all five flood rules, including advert priority 200.')
+    if(!matchesPolicy(after))throw Error('Wildcard or eight-rule readback mismatch. Inspect the radio before retrying.')
    }
    else if(after.filters!==before.filters||JSON.stringify(after.rules)!==JSON.stringify(before.rules)||
     after.wildcard!==before.wildcard)throw Error('Check the forwarding policy manually.')

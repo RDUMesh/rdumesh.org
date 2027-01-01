@@ -35,6 +35,7 @@ export function discovery(site, contexts, enabled, alias) {
   const other = portal ? 'Radio flasher' : 'Network portal'
   const markdown = [
     '# '+title, '', '> '+purpose, '', availability, safety, '',
+    '- [Repeater policy](https://rdumesh.org/repeaters/#filters) — profiles.repeater.forwarding in network.json. Full Cascade 1.19.0.2 only. Keep saved rules unless explicitly confirmed. Radio delivery unverified.',
     '- [Agent guide]('+doc.guide+')', '- [Capabilities]('+doc.capabilities+')',
     '- [Public data]('+doc.data+')', '- ['+other+']('+peer+')',
     '- [Related agent guide]('+peer+'agents/)',
@@ -66,7 +67,7 @@ export function guide({doc,title,purpose,other}) {
   .agent-guide ul{padding-left:1.3rem}
   </style><main class="agent-guide">
   <a href="/">← ${title}</a>
-  <h1>Agent guide</h1><p>${purpose}</p><p>${doc.availability} ${doc.safety}</p>
+  <h1>Agent guide</h1><p><a href="https://rdumesh.org/repeaters/#filters">Repeater policy</a> · Read profiles.repeater.forwarding in network.json for the exact build, commands and expected replies. Check role and eight generalized slots on the radio. Back up and confirm before replacing changed rows or deleting extras. Wildcard forwarding preserves independent gates. Catalog validation cannot establish radio delivery.</p><p>${purpose}</p><p>${doc.availability} ${doc.safety}</p>
   <p>${link(doc.capabilities,'Capability schemas')} · ${link(doc.data,'Public JSON data')} · ${link('/llms.txt','Text summary')}</p>
   <p>Use the data manifest without JavaScript. Match the site revision before combining files. These URLs do not execute tools.</p>
   ${doc.experimentalAlias?'<p>The '+link(doc.experimentalAlias,'experimental alias')+' is an RDUMesh convention.</p>':''}

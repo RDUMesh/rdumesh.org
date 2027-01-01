@@ -14,13 +14,34 @@
     },
     "repeater": {
       "allowUnscopedAdverts": true,
-      "allowUnscopedText": [
-        "Public",
-        "#hamradio",
-        "#rdumesh"
-      ],
-      "dropOtherUnscoped": true,
+      "allowUnscopedText": [],
+      "dropOtherUnscoped": false,
       "floodHours": 47,
+      "forwarding": {
+        "build": "v1.19.0.2-halo-keymind-cascade-dev-86ece2b4",
+        "commands": [
+          "set flood.rule.1 type=ota hops=all drop suspend=tempradio",
+          "set flood.rule.2 type=any channel=#wardriving hops=3+ drop",
+          "set flood.rule.3 type=any channel=#wardriving hops=all mode=bridge,cross drop",
+          "set flood.rule.4 type=req hops=10+ in=none drop",
+          "set flood.rule.5 type=group_data hops=10+ in=none drop",
+          "set flood.rule.6 type=req rate=6/min by=src",
+          "set flood.rule.7 type=path rate=6/min by=src",
+          "set flood.rule.8 type=anon_req rate=6/min by=src",
+          "region allowf *",
+          "region save"
+        ],
+        "readback": [
+          "set fr.1 12 d f=t",
+          "set fr.2 any 3+ c=#wardriving d",
+          "set fr.3 any m=bc c=#wardriving d",
+          "set fr.4 0 10+ i=n d",
+          "set fr.5 6 10+ i=n d",
+          "set fr.6 0 by=src q=6",
+          "set fr.7 8 by=src q=6",
+          "set fr.8 7 by=src q=6"
+        ]
+      },
       "localMinutes": 240,
       "pathBytes": 3,
       "scope": "*"

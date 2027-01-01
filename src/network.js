@@ -7,7 +7,7 @@ import lock from '../catalog/lock.json' with {type:'json'}
 export { network, resources, area, lock }
 export const { radio, regions, profiles } = network
 export const starters = channels.filter(c => c.starter).map(c => c.name)
-export const unscopedText = new Intl.ListFormat('en').format(profiles.repeater.allowUnscopedText)
+
 export function listChannels({kind,county} = {}) {
   return channels.filter(c => (!kind || (kind === 'starter' ? c.starter : c.kind === kind))
     && (!county || c.counties.some(name => name.toLowerCase() === county.trim().toLowerCase())))
